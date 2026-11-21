@@ -1,0 +1,112 @@
+/* =====================================================================
+   TEKO.DEV — thème (surcharge Nocturne + helpers)
+   Accent jaune acide, keyframes de l'estimateur, logo, responsive.
+   ===================================================================== */
+
+:root {
+    --color-accent: #E8FF3A;
+    --color-accent-100: #fbffe0;
+    --color-accent-300: #f1ff8a;
+    --color-accent-400: #f1ff8a;
+    --color-accent-800: #3c4216;
+    --color-accent-900: #262a12;
+}
+
+html { scroll-behavior: smooth; }
+body { margin: 0; overflow-x: hidden; }
+
+a { color: var(--color-accent); }
+a:hover { color: var(--color-accent-300); }
+
+/* Logo dans le header (remplace la marque texte) */
+.site-brand {
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
+}
+
+.site-brand-logo {
+    display: block;
+    width: 34px;
+    height: 34px;
+    transition: transform 0.15s ease;
+}
+
+.site-brand:hover .site-brand-logo {
+    transform: translateY(-1px) rotate(-3deg);
+}
+
+@media (min-width: 768px) {
+    .site-brand-logo { width: 38px; height: 38px; }
+}
+
+/* Header fixe (reprend le header du prototype) */
+.site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    gap: clamp(14px, 3vw, 32px);
+    padding: 12px clamp(20px, 6vw, 96px);
+    background: color-mix(in srgb, var(--color-bg) 62%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.nav a { transition: color 0.2s; }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2.4vw, 30px);
+    margin-right: clamp(14px, 3vw, 32px);
+}
+
+@media (max-width: 819px) {
+    .nav-links { display: none; }
+}
+
+/* Keyframes du prototype */
+@keyframes brickIn {
+    0%   { opacity: 0; transform: translateY(-26px) scale(.82) rotate(-3deg); }
+    60%  { opacity: 1; transform: translateY(3px) scale(1.03); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes pulseDot {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent); }
+    70%  { box-shadow: 0 0 0 9px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes stepIn {
+    from { opacity: 0; transform: translateX(18px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* Survols (remplacent les style-hover/style-active du prototype) */
+.est-opt:hover { transform: translateY(-2px); }
+.est-opt:active { transform: scale(.97); }
+
+.skill-pill:hover {
+    box-shadow: inset 0 0 0 1px var(--color-accent),
+        0 0 18px color-mix(in srgb, var(--color-accent) 30%, transparent) !important;
+    color: var(--color-accent);
+    transform: translateY(-2px);
+}
+
+.proj-card:hover {
+    box-shadow: 0 0 0 1px var(--color-accent),
+        0 0 44px color-mix(in srgb, var(--color-accent) 18%, transparent) !important;
+}
+
+.social-link:hover { color: var(--color-accent) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+    }
+    html { scroll-behavior: auto; }
+}

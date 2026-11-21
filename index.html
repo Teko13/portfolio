@@ -23,229 +23,196 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2.3">
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+    <link rel="stylesheet" href="nocturne.css?v=3.0">
+    <link rel="stylesheet" href="theme.css?v=3.0">
     <link rel="canonical" href="https://teko-fabrice.vercel.app/">
 </head>
 
 <body>
 
-    <div id="site-header"></div>
-    <script src="header.js?v=2.3"></script>
+    <canvas id="vfx-canvas" aria-hidden="true"
+        style="position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;background:var(--color-bg)"></canvas>
 
-    <section id="home" class="min-h-screen flex flex-col justify-center items-start pt-24 md:pt-20">
-        <div class="status-badge mb-6"><span class="status-dot"></span>Disponible pour freelance</div>
-        <p class="eyebrow">Teko Fabrice Folly — France</p>
-        <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold mb-5 md:mb-6 leading-[0.95] uppercase">
-            Développeur<br>
-            <span class="hero-gradient">Web &amp; Mobile</span><br>
-            Full-Stack
-        </h1>
-        <p class="text-base md:text-xl text-gray-400 max-w-2xl mb-8 md:mb-10 leading-relaxed">
-            Je conçois des expériences numériques de bout en bout. Autonome et structuré, je transforme des idées
-            complexes en applications performantes et sécurisées.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            <a href="#projects" class="btn btn-primary">
-                Voir mes travaux
-            </a>
-            <a href="#" id="cv-download-btn" class="btn btn-ghost">
-                <span>Télécharger CV</span>
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-            </a>
-        </div>
-    </section>
+    <div style="position:relative;z-index:1">
 
-    <div class="marquee" aria-hidden="true">
-        <div class="marquee__track">
-            <span>React</span><span class="sep">/</span><span>Next.js</span><span class="sep">/</span><span>TypeScript</span><span class="sep">/</span><span>Node.js</span><span class="sep">/</span><span>PHP · Symfony</span><span class="sep">/</span><span>React Native</span><span class="sep">/</span><span>PostgreSQL</span><span class="sep">/</span><span>Docker</span><span class="sep">/</span><span>CI/CD</span><span class="sep">/</span><span>WordPress</span><span class="sep">/</span>
-            <span>React</span><span class="sep">/</span><span>Next.js</span><span class="sep">/</span><span>TypeScript</span><span class="sep">/</span><span>Node.js</span><span class="sep">/</span><span>PHP · Symfony</span><span class="sep">/</span><span>React Native</span><span class="sep">/</span><span>PostgreSQL</span><span class="sep">/</span><span>Docker</span><span class="sep">/</span><span>CI/CD</span><span class="sep">/</span><span>WordPress</span><span class="sep">/</span>
+        <div id="site-header"></div>
+        <script src="header.js?v=3.0"></script>
+
+        <!-- ============================== ACCUEIL ============================== -->
+        <section id="accueil" data-pose="hero"
+            style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(20px,6vw,96px) clamp(80px,calc((1100px - 100vw) * 999),46vh)">
+            <div style="max-width:640px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
+                <span data-reveal class="tag tag-outline" style="gap:8px;padding:5px 12px"><span
+                        style="width:7px;height:7px;border-radius:50%;background:var(--color-accent);animation:pulseDot 1.8s infinite"></span>Disponible pour freelance</span>
+                <h1 data-reveal data-scroll-text="depart"
+                    style="font-size:clamp(40px,6.6vw,88px);letter-spacing:-.035em;line-height:1.02;margin:0;text-wrap:balance">
+                    Ton site ou ton appli, <span
+                        style="color:var(--color-accent);text-shadow:0 0 42px color-mix(in srgb,var(--color-accent) 45%,transparent)">de
+                        l'idée à la mise en ligne.</span></h1>
+                <p data-reveal
+                    style="font-size:clamp(16px,1.5vw,19px);color:var(--color-neutral-300);max-width:520px;margin:0;text-wrap:pretty">
+                    Je suis Teko Fabrice, développeur web et mobile freelance. Je conçois, développe et mets en ligne ton
+                    projet, que tu sois un particulier, une association ou une entreprise.</p>
+                <div data-reveal style="display:flex;flex-wrap:wrap;gap:12px">
+                    <a href="#estimateur" class="btn btn-primary"
+                        style="padding:13px 22px;font-size:15px;box-shadow:0 0 28px color-mix(in srgb,var(--color-accent) 22%,transparent)">Estimer
+                        mon projet <i class="ph ph-arrow-right"></i></a>
+                    <a href="#projets" class="btn btn-secondary" style="padding:13px 22px;font-size:15px">Voir mes
+                        projets</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== MÉTHODE ============================== -->
+        <section id="methode" data-pose="center" data-pin-words
+            style="position:relative;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
+            <div id="manifesto" style="display:flex;flex-direction:column;gap:48px;max-width:1080px"></div>
+        </section>
+
+        <!-- ============================== SERVICES ============================== -->
+        <section id="services" data-pose="aside"
+            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
+            <span aria-hidden="true" data-scroll-x="0.35"
+                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Services</span>
+            <div style="max-width:1080px">
+                <p data-reveal
+                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
+                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>01 — Services</p>
+                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 12px">
+                    Ce que je peux faire pour toi</h2>
+                <p data-reveal style="color:var(--color-neutral-400);max-width:520px;margin:0 0 40px;font-size:16px">Chaque
+                    service est expliqué simplement. Les technos utilisées sont indiquées en dessous pour ceux que ça
+                    intéresse.</p>
+                <div id="services-list" style="display:flex;flex-direction:column"></div>
+            </div>
+        </section>
+
+        <!-- ============================== ESTIMATEUR ============================== -->
+        <section id="estimateur" data-pose="left"
+            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
+            <span aria-hidden="true" data-scroll-x="0.1"
+                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Devis</span>
+            <div style="max-width:1180px">
+                <p data-reveal
+                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
+                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>02 — Estimateur</p>
+                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 12px">
+                    Combien coûte ton projet ?</h2>
+                <p data-reveal style="color:var(--color-neutral-400);max-width:520px;margin:0 0 36px;font-size:16px">Assemble
+                    ton projet bloc par bloc. Le budget et le délai se mettent à jour à chaque choix.</p>
+                <div id="estimator-grid" data-reveal
+                    style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start">
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================== PROJETS ============================== -->
+        <section id="projets" data-hscroll data-pose="aside"
+            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
+            <span aria-hidden="true" data-scroll-x="0.3"
+                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Projets</span>
+            <div style="max-width:1080px">
+                <p data-reveal
+                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
+                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>03 — Projets</p>
+                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 36px">
+                    Projets réalisés</h2>
+                <div id="projects-track" data-htrack
+                    style="display:flex;flex-wrap:wrap;gap:clamp(16px,2.5vw,32px)"></div>
+                <div data-hbar aria-hidden="true"
+                    style="height:2px;margin-top:22px;background:var(--color-accent);box-shadow:0 0 14px var(--color-accent);transform-origin:0 50%;transform:scaleX(0)"></div>
+            </div>
+        </section>
+
+        <!-- ============================== À PROPOS ============================== -->
+        <section id="apropos" data-pose="about"
+            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px);min-height:90vh;display:flex;flex-direction:column;justify-content:center">
+            <span aria-hidden="true" data-scroll-x="0.3"
+                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Profil</span>
+            <div style="max-width:540px">
+                <p data-reveal
+                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
+                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>04 — À propos</p>
+                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 18px">
+                    Qui suis-je ?</h2>
+                <p data-scroll-text="read"
+                    style="font-size:17px;color:var(--color-neutral-200);margin:0 0 24px;text-wrap:pretty">Je suis Teko
+                    Fabrice, ma soif d'apprendre me pousse à explorer sans cesse de nouvelles technologies. Je ne code pas
+                    juste pour coder : je crée des solutions claires où l'expérience utilisateur est centrale.</p>
+                <h6 data-reveal style="color:var(--color-neutral-400);margin:0 0 10px">Passions &amp; loisirs</h6>
+                <div id="passions" data-reveal
+                    style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px"></div>
+                <h6 data-reveal style="color:var(--color-neutral-400);margin:0 0 14px">Formation</h6>
+                <div id="parcours" style="display:flex;flex-direction:column;gap:16px"></div>
+            </div>
+        </section>
+
+        <!-- ============================== MARQUEE ============================== -->
+        <div aria-hidden="true"
+            style="overflow:hidden;transform:rotate(-3deg) scale(1.06);padding:clamp(30px,6vh,70px) 0;display:flex;flex-direction:column;gap:8px;pointer-events:none;user-select:none">
+            <div id="marquee-a" data-scroll-x="-0.5"
+                style="display:flex;gap:.4em;white-space:nowrap;width:max-content;margin-left:-8vw;font-size:clamp(44px,8.5vw,128px);font-weight:500;letter-spacing:-.04em;line-height:1.05;will-change:transform"></div>
+            <div id="marquee-b" data-scroll-x="0.5"
+                style="display:flex;gap:.4em;white-space:nowrap;width:max-content;margin-left:-90vw;font-size:clamp(44px,8.5vw,128px);font-weight:500;letter-spacing:-.04em;line-height:1.05;will-change:transform"></div>
         </div>
+
+        <!-- ============================== COMPÉTENCES ============================== -->
+        <section id="competences" data-pose="aside"
+            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
+            <span aria-hidden="true" data-scroll-x="0.3"
+                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Stack</span>
+            <div style="max-width:1080px">
+                <p data-reveal
+                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
+                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>05 — Compétences</p>
+                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 36px">
+                    Mes compétences &amp; technos</h2>
+                <div id="skills-list" style="display:flex;flex-direction:column;gap:18px"></div>
+            </div>
+        </section>
+
+        <!-- ============================== CONTACT ============================== -->
+        <footer id="contact" data-pose="center"
+            style="position:relative;overflow-x:clip;padding:clamp(90px,16vh,180px) clamp(20px,6vw,96px) 48px;min-height:80vh;display:flex;flex-direction:column;justify-content:center">
+            <span aria-hidden="true" data-scroll-x="0.3"
+                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Hello</span>
+            <div style="max-width:760px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
+                <p data-reveal
+                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0">
+                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>06 — Contact</p>
+                <h2 data-scroll-text="rise"
+                    style="font-size:clamp(38px,6.4vw,84px);letter-spacing:-.035em;line-height:1.02;margin:0">Prêt à lancer
+                    <span
+                        style="color:var(--color-accent);text-shadow:0 0 42px color-mix(in srgb,var(--color-accent) 45%,transparent)">un
+                        projet ?</span></h2>
+                <div data-reveal style="display:flex;flex-wrap:wrap;gap:12px">
+                    <a href="mailto:tekofabricefolly@gmail.com" class="btn btn-primary"
+                        style="padding:13px 22px;font-size:15px;word-break:break-all"><i class="ph ph-envelope-simple"></i>
+                        tekofabricefolly@gmail.com</a>
+                    <a href="tel:+33745178805" class="btn btn-secondary" style="padding:13px 22px;font-size:15px"><i
+                            class="ph ph-phone"></i> +33 7 45 17 88 05</a>
+                </div>
+                <div data-reveal style="display:flex;gap:18px;font-size:14px;margin-top:8px">
+                    <a href="https://github.com/Teko13" target="_blank" rel="noopener noreferrer" class="social-link"
+                        style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--color-neutral-300)"><i
+                            class="ph ph-github-logo"></i> GitHub</a>
+                    <a href="https://www.linkedin.com/in/teko-fabrice-folly-708a28233" target="_blank"
+                        rel="noopener noreferrer" class="social-link"
+                        style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--color-neutral-300)"><i
+                            class="ph ph-linkedin-logo"></i> LinkedIn</a>
+                </div>
+                <p style="font-size:12px;color:var(--color-neutral-500);margin:40px 0 0">@teko-fabrice</p>
+            </div>
+        </footer>
+
     </div>
 
-    <section id="about" class="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-        <div>
-            <p class="eyebrow">[ 01 ] À propos</p>
-            <h2 class="text-3xl md:text-4xl font-bold mb-5 md:mb-6 uppercase">Qui suis-je ?</h2>
-            <p class="text-sm md:text-base text-gray-400 mb-4 leading-relaxed">
-                Je suis Teko Fabrice, ma soif d'apprendre me pousse à explorer sans cesse de nouvelles technologies. Je
-                ne code pas juste pour coder : je crée des solutions claires où l'expérience utilisateur est
-                centrale.
-            </p>
-            <div class="mt-8">
-                <h3 class="mono text-xs md:text-sm font-bold uppercase tracking-widest mb-4"
-                    style="color:var(--acid)">// Passions &amp; Loisirs</h3>
-                <ul class="space-y-3 text-sm md:text-base text-gray-200 list-square">
-                    <li>Dev Jeux Vidéo (Unity, C#)</li>
-                    <li>Astronomie &amp; Aérospatiale</li>
-                    <li>Intelligence Artificielle</li>
-                </ul>
-            </div>
-        </div>
-        <div class="relative mt-6 md:mt-0">
-            <div class="terminal">
-                <div class="terminal__bar">
-                    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-                    <span class="terminal__file">teko.js</span>
-                </div>
-                <div class="terminal__body">
-                    <p><span class="tok-key">const</span> <span class="tok-var">teko</span> <span class="tok-punc">=</span> {</p>
-                    <p class="pl-4">fullName<span class="tok-punc">:</span> <span class="tok-str">"Teko Fabrice Folly"</span><span class="tok-punc">,</span></p>
-                    <p class="pl-4">role<span class="tok-punc">:</span> <span class="tok-str">"Full-Stack Developer"</span><span class="tok-punc">,</span></p>
-                    <p class="pl-4">location<span class="tok-punc">:</span> <span class="tok-str">"France"</span><span class="tok-punc">,</span></p>
-                    <p class="pl-4">focus<span class="tok-punc">:</span> [<span class="tok-str">"Performance"</span><span class="tok-punc">,</span> <span class="tok-str">"Security"</span><span class="tok-punc">,</span> <span class="tok-str">"UX"</span>]<span class="tok-punc">,</span></p>
-                    <p class="pl-4">hobbies<span class="tok-punc">:</span> [<span class="tok-str">"Space"</span><span class="tok-punc">,</span> <span class="tok-str">"game dev"</span><span class="tok-punc">,</span> <span class="tok-str">"IA"</span>]<span class="tok-punc">,</span></p>
-                    <p class="pl-4">stack<span class="tok-punc">:</span> [<span class="tok-str">"web dev"</span><span class="tok-punc">,</span> <span class="tok-str">"mobile dev"</span><span class="tok-punc">,</span> <span class="tok-str">"cms"</span>]</p>
-                    <p>}<span class="tok-punc">;</span></p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="stack">
-        <div class="mb-8 md:mb-12">
-            <p class="eyebrow">[ 02 ] Stack</p>
-            <h2 class="text-3xl md:text-4xl font-bold mb-2 uppercase">Mes compétences &amp; technos</h2>
-            <p class="text-sm md:text-base text-gray-500">Maîtrise de la stack moderne et sécurisée.</p>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-4 md:gap-6">
-            <div class="glass-card p-4 md:p-6 w-full sm:w-[calc(50%-0.5rem)] md:w-[calc(33.333%-1rem)]">
-                <div class="stack-ico">
-                    <svg width="22" height="22" class="md:w-6 md:h-6" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                    </svg>
-                </div>
-                <h3 class="text-lg md:text-xl font-bold mb-3 md:mb-4 uppercase">Web Full-Stack</h3>
-                <p class="text-xs md:text-sm text-gray-400 mb-3 md:mb-4">Développement web full-stack, du design à la
-                    logique serveur.</p>
-                <div class="flex flex-wrap">
-                    <span class="skill-tag">React.js</span>
-                    <span class="skill-tag">Next.js</span>
-                    <span class="skill-tag">TypeScript</span>
-                    <span class="skill-tag">Node.js</span>
-                    <span class="skill-tag">PHP / Symfony</span>
-                    <span class="skill-tag">Tailwind CSS</span>
-                </div>
-            </div>
-
-            <div class="glass-card p-4 md:p-6 w-full sm:w-[calc(50%-0.5rem)] md:w-[calc(33.333%-1rem)]">
-                <div class="stack-ico">
-                    <svg width="22" height="22" class="md:w-6 md:h-6" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                        <path d="M12 18h.01" />
-                    </svg>
-                </div>
-                <h3 class="text-lg md:text-xl font-bold mb-3 md:mb-4 uppercase">Mobile &amp; CMS</h3>
-                <p class="text-xs md:text-sm text-gray-400 mb-3 md:mb-4">Création d'application cross-platform performantes et sites
-                    vitrines et e-commerce optimisés.</p>
-                <div class="flex flex-wrap">
-                    <span class="skill-tag">React Native</span>
-                    <span class="skill-tag">WordPress</span>
-                    <span class="skill-tag">WooCommerce</span>
-                    <span class="skill-tag">Elementor</span>
-                </div>
-            </div>
-
-            <div class="glass-card p-4 md:p-6 w-full sm:w-[calc(50%-0.5rem)] md:w-[calc(33.333%-1rem)]">
-                <div class="stack-ico">
-                    <svg width="22" height="22" class="md:w-6 md:h-6" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <ellipse cx="12" cy="5" rx="8" ry="3" />
-                        <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
-                    </svg>
-                </div>
-                <h3 class="text-lg md:text-xl font-bold mb-3 md:mb-4 uppercase">Base de donnée</h3>
-                <p class="text-xs md:text-sm text-gray-400 mb-3 md:mb-4">APIs scalables, authentification forte et bases
-                    de données.</p>
-                <div class="flex flex-wrap">
-                    <span class="skill-tag">PostgreSQL</span>
-                    <span class="skill-tag">MySQL</span>
-                    <span class="skill-tag">Supabase</span>
-                </div>
-            </div>
-
-            <div class="glass-card p-4 md:p-6 w-full sm:w-[calc(50%-0.5rem)] md:w-[calc(33.333%-1rem)]">
-                <div class="stack-ico">
-                    <svg width="22" height="22" class="md:w-6 md:h-6" fill="none" stroke="currentColor" stroke-width="2"
-                        viewBox="0 0 24 24">
-                        <path d="M4 17l6-6-6-6M12 19h8" />
-                    </svg>
-                </div>
-                <h3 class="text-lg md:text-xl font-bold mb-3 md:mb-4 uppercase">Ops</h3>
-                <p class="text-xs md:text-sm text-gray-400 mb-3 md:mb-4">Versioning, intégration et déploiement continu,
-                    conteneurisation des applications.</p>
-                <div class="flex flex-wrap">
-                    <span class="skill-tag">Git</span>
-                    <span class="skill-tag">Github</span>
-                    <span class="skill-tag">Github Action</span>
-                    <span class="skill-tag">CI/CD</span>
-                    <span class="skill-tag">Docker</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="projects">
-        <div class="mb-8 md:mb-12">
-            <p class="eyebrow">[ 03 ] Travaux</p>
-            <h2 class="text-3xl md:text-4xl font-bold uppercase">Projets Réalisés</h2>
-        </div>
-        <div id="projects-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
-            <!-- Les projets seront chargés dynamiquement ici -->
-        </div>
-
-        <div class="mt-10 md:mt-14">
-            <p class="text-sm md:text-base text-gray-500 mb-3 mono">// Également d'autres projets divers</p>
-            <a href="#" id="portfolio-link"
-                class="mono text-sm md:text-base font-bold uppercase tracking-wider inline-flex items-center gap-2 border-b-2 pb-1 transition"
-                style="color:var(--acid); border-color:var(--acid)">Voir le portfolio complet →</a>
-        </div>
-    </section>
-
-    <section id="formation" class="max-w-3xl mx-auto">
-        <p class="eyebrow">[ 04 ] Parcours</p>
-        <h2 class="text-3xl md:text-4xl font-bold mb-8 md:mb-10 uppercase">Formation</h2>
-        <div id="parcours-container" class="relative ml-3 pl-5 md:pl-8 space-y-8">
-            <!-- Les parcours seront chargés dynamiquement ici -->
-        </div>
-    </section>
-
-    <footer id="contact" class="mt-12 md:mt-20 py-16 md:py-24" style="border-top:2px solid var(--line-strong); background:var(--bg-alt)">
-        <div class="container mx-auto px-4 md:px-6 text-center">
-            <p class="eyebrow" style="justify-content:center; display:flex">[ 05 ] Contact</p>
-            <h2 class="text-4xl md:text-6xl font-bold mb-8 md:mb-10 uppercase">Prêt à lancer<br><span class="hero-gradient">un projet ?</span></h2>
-            <div class="flex flex-col md:flex-row justify-center gap-4 md:gap-6 mb-10 md:mb-12">
-                <a href="mailto:tekofabricefolly@gmail.com"
-                    class="glass-card px-6 py-4 hover:bg-white hover:text-black transition text-sm md:text-base break-all mono">
-                    tekofabricefolly@gmail.com
-                </a>
-                <a href="tel:+33745178805"
-                    class="glass-card px-6 py-4 hover:bg-white hover:text-black transition text-sm md:text-base mono">
-                    +33 7 45 17 88 05
-                </a>
-            </div>
-            <div class="flex justify-center gap-6 text-sm md:text-base mono uppercase tracking-wider text-gray-400">
-                <a href="https://github.com/Teko13" class="hover:text-white transition">GitHub</a>
-                <a href="https://www.linkedin.com/in/teko-fabrice-folly-708a28233"
-                    class="hover:text-white transition">LinkedIn</a>
-            </div>
-            <p class="mt-8 text-gray-700 text-xs md:text-sm mono">@teko-fabrice</p>
-        </div>
-    </footer>
-
-    <script src="app.js?v=2.2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
+    <script src="vfx.js?v=3.0"></script>
+    <script src="app.js?v=3.1"></script>
 </body>
 
 </html>

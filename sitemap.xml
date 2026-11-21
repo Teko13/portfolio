@@ -19,14 +19,6 @@
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
-    
-    <!-- Page portfolio -->
-    <url>
-        <loc>https://teko-fabrice.vercel.app/portfolio.html</loc>
-        <lastmod>2025-01-27</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.8</priority>
-    </url>
-    
+
 </urlset>
 
