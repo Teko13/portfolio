@@ -1,6 +1,18 @@
 # API description file
 api-describe.json
 
-# Dossier de prototype / refonte (ne pas versionner)
+# Dossiers / fichiers de prototype / refonte (ne pas versionner)
 Refonte portfolio freelance/
+Portfolio Teko Fabrice redesign/
+Portfolio Teko Fabrice.dc.html
+support.js
+image-slot.js
+github.md
+.DS_Store
 
+
+# Config locale du harness
+.claude/
+
+# preview temporaire
+_scene_preview.html
