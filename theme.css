@@ -59,6 +59,10 @@ html.tf-anim *{transition:background-color .5s ease,color .5s ease,border-color 
 
 #mobile-menu:not([hidden]){display:flex;flex-direction:column}
 
+/* Titres de projets cliquables : hover = passe en accent, flèche décalée */
+.proj-title:hover{color:var(--acc-ink) !important}
+.proj-title:hover i{transform:translate(2px,-2px)}
+
 /* Isole les marges négatives des carrousels mobiles pour éviter un décalage
    horizontal : sans ça, le padding négatif peut fuir au-delà du viewport. */
 section{overflow-x:clip}

@@ -449,7 +449,7 @@
       <div style="display:flex;gap:18px;align-items:flex-start">
         <span style="font-size:clamp(32px,3.4vw,44px);font-weight:500;letter-spacing:-.05em;line-height:.9;color:transparent;-webkit-text-stroke:1px var(--faint)">${pad2(i)}</span>
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
-          <h3 style="margin:0;font-size:clamp(22px,2.2vw,28px);font-weight:500;letter-spacing:-.03em">${esc(p.titre || 'Projet')}</h3>
+          <h3 style="margin:0;font-size:clamp(22px,2.2vw,28px);font-weight:500;letter-spacing:-.03em">${p.acces_url ? `<a href="${esc(p.acces_url)}" target="_blank" rel="noopener noreferrer" class="proj-title" style="color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px">${esc(p.titre || 'Projet')}<i class="ph ph-arrow-up-right" style="font-size:.7em;color:var(--acc-ink);transition:transform .3s"></i></a>` : esc(p.titre || 'Projet')}</h3>
           <p style="margin:0;font-size:14.5px;line-height:1.55;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.description || '')}</p>
           <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:4px;font-size:14px">${p.acces_url ? `<a href="${esc(p.acces_url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:6px;font-weight:500">Voir le site<i class="ph ph-arrow-up-right"></i></a>` : ''}${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:6px;color:var(--muted)"><i class="ph ph-github-logo"></i>Code</a>` : ''}</div>
         </div>
@@ -477,7 +477,7 @@
         <div style="padding:clamp(22px,3.5vw,36px);display:flex;flex-wrap:wrap;gap:28px">
           <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:14px">
             <span class="mono" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink)">${pad2(st.openIdx)} · ${esc(p.category || 'Projet')}</span>
-            <h3 style="margin:0;font-size:clamp(30px,3.6vw,44px);font-weight:500;letter-spacing:-.04em;line-height:1.05">${esc(p.titre || 'Projet')}</h3>
+            <h3 style="margin:0;font-size:clamp(30px,3.6vw,44px);font-weight:500;letter-spacing:-.04em;line-height:1.05">${p.acces_url ? `<a href="${esc(p.acces_url)}" target="_blank" rel="noopener noreferrer" class="proj-title" style="color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:10px">${esc(p.titre || 'Projet')}<i class="ph ph-arrow-up-right" style="font-size:.7em;color:var(--acc-ink);transition:transform .3s"></i></a>` : esc(p.titre || 'Projet')}</h3>
             <p style="margin:0;font-size:16px;line-height:1.65;color:var(--muted);text-wrap:pretty">${esc(p.description || '')}</p>
           </div>
           <div style="flex:0 1 220px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end">
