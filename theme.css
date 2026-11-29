@@ -1,112 +1,74 @@
 /* =====================================================================
-   TEKO.DEV — thème (surcharge Nocturne + helpers)
-   Accent jaune acide, keyframes de l'estimateur, logo, responsive.
+   TEKO.DEV v4 — thème "clair/sombre" (d'après le prototype)
+   Tokens, keyframes, helpers. La plupart des styles sont en ligne dans
+   le HTML/JS ; ici : variables de thème + animations + quelques classes.
    ===================================================================== */
 
-:root {
-    --color-accent: #E8FF3A;
-    --color-accent-100: #fbffe0;
-    --color-accent-300: #f1ff8a;
-    --color-accent-400: #f1ff8a;
-    --color-accent-800: #3c4216;
-    --color-accent-900: #262a12;
-}
+:root{--bg:#fbfbfd;--bg2:#f3f3f8;--card:#ffffff;--ink:#161826;--muted:#575a6c;--faint:#868999;--line:#e4e4ed;--acc:#5b4fc0;--acc-ink:#4a3fa8;--acc-soft:#efedfb;--ok:#2f9e6a;--code1:#a04ab0;--code2:#2f7f6a;--shadow:0 1px 2px rgba(22,24,38,.04),0 18px 40px -16px rgba(22,24,38,.16);--amp:14px}
+html[data-theme=dark]{--bg:#161826;--bg2:#1b1d2b;--card:#212331;--ink:#e9e9ed;--muted:#a4a6b5;--faint:#787b8c;--line:#2e3042;--acc:#9184d9;--acc-ink:#b8afee;--acc-soft:#2a2843;--ok:#5cc48f;--code1:#d79be0;--code2:#7fd0b4;--shadow:0 1px 2px rgba(0,0,0,.3),0 20px 48px -18px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--acc-ink);text-decoration:none}
+a:hover{color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}
+button:disabled{opacity:.4;cursor:default !important}
+::selection{background:var(--acc-soft);color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+img{max-width:100%;display:block}
+[data-ink]{--bg:#0c0d14;--bg2:#13141d;--card:#171823;--ink:#ececf1;--muted:#a6a8b7;--faint:#7d8091;--line:#272939;--ok:#5cc48f;--code1:#d79be0;--code2:#7fd0b4;--acc:var(--acc-d,#9184d9);--acc-ink:var(--acc-ink-d,#b8afee);--acc-soft:var(--acc-soft-d,#2a2843);--shadow:0 1px 2px rgba(0,0,0,.35),0 22px 50px -18px rgba(0,0,0,.8);background-color:var(--bg);color:var(--ink)}
+html[data-theme=dark] [data-ink]{--bg:#0a0b11;--line:#2a2c3e}
+html.tf-anim *{transition:background-color .5s ease,color .5s ease,border-color .5s ease !important}
 
-html { scroll-behavior: smooth; }
-body { margin: 0; overflow-x: hidden; }
+@keyframes tf-spin{to{transform:rotate(360deg)}}
+@keyframes tf-spin-r{to{transform:rotate(-360deg)}}
+@keyframes tf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--amp) * -1))}}
+@keyframes tf-pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--ok) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes tf-word{from{opacity:0;transform:translateY(.5em) rotate(4deg);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes tf-bar{0%,100%{transform:scaleX(.3)}50%{transform:scaleX(1)}}
+@keyframes tf-marquee{to{transform:translateX(-50%)}}
+@keyframes tf-in{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes tf-step{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes tf-brick{0%{opacity:0;transform:translateY(-14px) scale(.85)}60%{opacity:1;transform:translateY(2px) scale(1.02)}100%{transform:none}}
+@keyframes tf-fade{from{opacity:0}to{opacity:1}}
+@keyframes tf-toast{0%,10%{opacity:0;transform:translateY(10px) scale(.94)}18%,80%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes tf-scroll{0%{transform:translateY(0);opacity:1}100%{transform:translateY(9px);opacity:0}}
+@keyframes tf-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes tf-caret{50%{opacity:0}}
+@keyframes tf-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes tf-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s !important;animation-iteration-count:1 !important}}
 
-a { color: var(--color-accent); }
-a:hover { color: var(--color-accent-300); }
+/* ---- helpers ---- */
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
+.eyebrow{display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow b{color:var(--acc-ink);font-weight:500}
+.eyebrow .ln{width:32px;height:1px;background:var(--line)}
+.h2{margin:18px 0 0;font-size:clamp(36px,5vw,60px);font-weight:500;letter-spacing:-.04em;line-height:1.02}
+.mono{font-family:'JetBrains Mono',monospace}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.btn:hover{border-color:var(--ink)}
+.btn-acc{border-color:var(--acc);color:var(--acc-ink)}
+.btn-acc:hover{background:var(--acc-soft);color:var(--acc-ink)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px}
+.scene-host{display:block;width:100%}
+[data-reveal]{will-change:opacity,transform}
 
-/* Logo dans le header (remplace la marque texte) */
-.site-brand {
-    display: inline-flex;
-    align-items: center;
-    margin-right: auto;
-}
+.est-opt:hover{transform:translateY(-2px);border-color:var(--acc)}
+.est-opt:active{transform:scale(.97)}
 
-.site-brand-logo {
-    display: block;
-    width: 34px;
-    height: 34px;
-    transition: transform 0.15s ease;
-}
+#mobile-menu:not([hidden]){display:flex;flex-direction:column}
 
-.site-brand:hover .site-brand-logo {
-    transform: translateY(-1px) rotate(-3deg);
-}
+/* Isole les marges négatives des carrousels mobiles pour éviter un décalage
+   horizontal : sans ça, le padding négatif peut fuir au-delà du viewport. */
+section{overflow-x:clip}
 
-@media (min-width: 768px) {
-    .site-brand-logo { width: 38px; height: 38px; }
-}
-
-/* Header fixe (reprend le header du prototype) */
-.site-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 20;
-    gap: clamp(14px, 3vw, 32px);
-    padding: 12px clamp(20px, 6vw, 96px);
-    background: color-mix(in srgb, var(--color-bg) 62%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-}
-
-.nav a { transition: color 0.2s; }
-
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: clamp(14px, 2.4vw, 30px);
-    margin-right: clamp(14px, 3vw, 32px);
-}
-
-@media (max-width: 819px) {
-    .nav-links { display: none; }
-}
-
-/* Keyframes du prototype */
-@keyframes brickIn {
-    0%   { opacity: 0; transform: translateY(-26px) scale(.82) rotate(-3deg); }
-    60%  { opacity: 1; transform: translateY(3px) scale(1.03); }
-    100% { opacity: 1; transform: none; }
-}
-
-@keyframes pulseDot {
-    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent); }
-    70%  { box-shadow: 0 0 0 9px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
-}
-
-@keyframes stepIn {
-    from { opacity: 0; transform: translateX(18px); }
-    to   { opacity: 1; transform: none; }
-}
-
-/* Survols (remplacent les style-hover/style-active du prototype) */
-.est-opt:hover { transform: translateY(-2px); }
-.est-opt:active { transform: scale(.97); }
-
-.skill-pill:hover {
-    box-shadow: inset 0 0 0 1px var(--color-accent),
-        0 0 18px color-mix(in srgb, var(--color-accent) 30%, transparent) !important;
-    color: var(--color-accent);
-    transform: translateY(-2px);
-}
-
-.proj-card:hover {
-    box-shadow: 0 0 0 1px var(--color-accent),
-        0 0 44px color-mix(in srgb, var(--color-accent) 18%, transparent) !important;
-}
-
-.social-link:hover { color: var(--color-accent) !important; }
-
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: .001ms !important;
-        transition-duration: .001ms !important;
-    }
-    html { scroll-behavior: auto; }
-}
+/* =========== SKELETON LOADER (effet shimmer) =========== */
+.sk-box{position:relative;overflow:hidden;background:var(--bg2);border-radius:8px}
+.sk-box::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--ink) 8%,transparent),transparent);
+  animation:sk-shimmer 1.6s infinite}
+@keyframes sk-shimmer{100%{transform:translateX(100%)}}
+.sk-line{height:12px;border-radius:6px}
+.sk-wrap{display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion:reduce){.sk-box::after{animation:none}}

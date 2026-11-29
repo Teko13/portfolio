@@ -1,57 +1,32 @@
-// =====================================================================
-//  TEKO.DEV — logique du portfolio (design "Nocturne")
-//  Port vanilla du prototype : données, estimateur interactif, effets de
-//  scroll (texte découpé, mots épinglés, galerie horizontale, cartes
-//  empilées), lueur curseur, reveal, fetch CMS, fond VFX.
-// =====================================================================
+/* =====================================================================
+   TEKO.DEV v4 — portfolio (thème clair/sombre, scènes pilotées par la BDD)
+   Port vanilla du prototype. Les illustrations (services & compétences)
+   sont rendues depuis la table `scenes` (snippet html/css) dans un shadow
+   DOM isolé, sélectionnées par `scene_id`.
+   ===================================================================== */
 (function () {
   'use strict';
+  const API = 'https://teko-portfolio-cms.vercel.app/api/portfolio/';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const eur = (n) => Math.round(n).toLocaleString('fr-FR');
+  const pad2 = (i) => String(i + 1).padStart(2, '0');
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  // ------------------------------------------------------------------
-  //  DONNÉES
-  // ------------------------------------------------------------------
-  const SERVICES = [
-    { icon: 'ph-browser', est: 'vitrine', title: 'Site vitrine', plain: "Un site clair et rapide pour présenter ton activité et être trouvé sur Google.", tags: ['Next.js', 'WordPress'] },
-    { icon: 'ph-shopping-cart', est: 'ecommerce', title: 'E-commerce', plain: "Une boutique en ligne pour vendre tes produits, avec paiement sécurisé et gestion des commandes.", tags: ['WooCommerce', 'Next.js', 'Stripe'] },
-    { icon: 'ph-app-window', est: 'webapp', title: 'Application web sur mesure', plain: "Un outil en ligne conçu pour ton besoin : espace client, plateforme, logiciel métier.", tags: ['React', 'Node.js', 'Symfony', 'PostgreSQL'] },
-    { icon: 'ph-device-mobile', est: 'mobile', title: 'Application mobile', plain: "Une appli pour iPhone et Android à partir d'un seul développement.", tags: ['React Native'] },
-    { icon: 'ph-arrows-clockwise', est: 'refonte', title: 'Refonte / optimisation', plain: "Ton site actuel modernisé : nouveau design, chargement plus rapide, meilleur affichage sur mobile.", tags: ['Performance', 'UX'] },
-    { icon: 'ph-note-pencil', est: 'vitrine', title: 'Intégration WordPress', plain: "Un site que tu peux modifier toi-même, sans toucher au code.", tags: ['WordPress', 'Elementor'] },
-    { icon: 'ph-magnifying-glass', est: null, title: 'SEO technique', plain: "Les réglages techniques qui aident ton site à remonter dans les résultats de recherche.", tags: ['Balisage', 'Vitesse'] },
-    { icon: 'ph-shield-check', est: null, title: 'Maintenance & hébergement', plain: "Mises à jour, sauvegardes et surveillance : ton site reste en ligne et sécurisé.", tags: ['Docker', 'CI/CD'] }
-  ];
-  const SKILLS = [
-    { icon: 'ph-code', title: 'Web Full-Stack', desc: "Développement web full-stack, du design à la logique serveur.", tags: ['React.js', 'Next.js', 'TypeScript', 'Node.js', 'PHP / Symfony', 'Tailwind CSS'] },
-    { icon: 'ph-device-mobile', title: 'Mobile & CMS', desc: "Création d'application cross-platform performantes et sites vitrines et e-commerce optimisés.", tags: ['React Native', 'WordPress', 'WooCommerce', 'Elementor'] },
-    { icon: 'ph-database', title: 'Base de donnée', desc: "APIs scalables, authentification forte et bases de données.", tags: ['PostgreSQL', 'MySQL', 'Supabase'] },
-    { icon: 'ph-terminal-window', title: 'Ops', desc: "Versioning, intégration et déploiement continu, conteneurisation des applications.", tags: ['Git', 'Github', 'Github Action', 'CI/CD', 'Docker'] }
-  ];
-  const PASSIONS = ['Dev Jeux Vidéo (Unity, C#)', 'Astronomie & Aérospatiale', 'Intelligence Artificielle'];
-  const MANIFESTO = [['Idée', "Tu m'expliques tes idées et j'analyse tes besoins."], ['Conception', "Je conçois la solution et je la valide avec toi."], ['Code', "Je développe ton site ou ton appli, tu suis l'avancée."], ['En ligne', "Je mets en ligne et je reste disponible après."]];
-  const MEDIA = 'https://jhyipwupiwacqjrczsna.supabase.co/storage/v1/object/public/';
-  const FALLBACK_PROJECTS = [
-    { titre: 'Centauri', index: 1, category: 'Web', acces_url: 'https://centauri-ai.fr', description: "Plateforme SaaS d'orchestration d'IA générative : un studio unique pour créer du texte, des images, des vidéos et de l'audio avec les meilleurs modèles du marché. Paiement à l'usage en euros, devis en temps réel avant chaque génération, espace d'administration complet (utilisateurs, crédits, tarifs, support) et facturation Stripe. Développé avec Next.js, Supabase et Stripe.", image_url: MEDIA + 'medias/projet_1783788391647_n4x19akhnen.png', video_url: MEDIA + 'medias/projet_video_1783788224709_2f4cpevpdm6.mp4' },
-    { titre: 'Nyrvanah', index: 2, category: 'Web', acces_url: 'https://www.nyrvanah.fr/', description: "Une boutique e-commerce pour une marque de vêtement", image_url: MEDIA + 'medias/projet_1759393821052_avinzygq6m.png', video_url: MEDIA + 'medias/projet_video_1763056529961_c2mkw38urc6.mp4' },
-    { titre: 'Jardin Enchanté', index: 3, category: 'Web', acces_url: 'https://jardin-enchante.vercel.app/', source_url: 'https://github.com/Teko13/jardin_enchante', description: "Un site e-commerce de vente de fleure créer en next.js avec intégration complet de solution de paiement stripe, et gestion de panier", image_url: MEDIA + 'medias/projet_1759393860699_0bwkddcxq9as.png', video_url: MEDIA + 'medias/projet_video_1763056372243_o3iebo4q4rh.mp4' },
-    { titre: 'CertiScan', index: 4, category: 'Web', acces_url: 'https://certiscan-one.vercel.app/', description: "Application web de vérification de l'authenticité des documents administratifs français via les codes QR 2D-Doc. CertiScan extrait et décode automatiquement les données certifiées (nom, date, référence), puis valide la signature numérique pour confirmer qu'un document est authentique.", image_url: MEDIA + 'medias/projet_1762798198091_4zmherm1qm.png', video_url: MEDIA + 'medias/projet_video_1763037144761_gfme1i2dv3q.mp4' }
-  ];
-  const FALLBACK_PARCOURS = [
-    { obtenu_en: '2024-05-15', titre: 'Titre RNCP niveau 6 (Bac +3/4) - Développeur concepteur logiciel', ecole: 'Openclassrooms', diplome_pdf_url: MEDIA + 'docs/diplome_1756508299697_zdti1klvij.pdf' },
-    { obtenu_en: '0022-11-30', titre: 'Titre RNCP niveau 5 (Bac +2) - Développeur intégrateur web', ecole: 'Openclassrooms', diplome_pdf_url: MEDIA + 'docs/diplome_1756508732732_v2m2xdyvut.pdf' }
-  ];
+  // ---------------- données estimateur ----------------
   const EST = {
     type: [
       { id: 'vitrine', label: 'Site vitrine', desc: 'Présenter ton activité', icon: 'ph-browser', min: 500, max: 1500, days: 8 },
       { id: 'ecommerce', label: 'Boutique en ligne', desc: 'Vendre tes produits', icon: 'ph-shopping-cart', min: 500, max: 3500, days: 20 },
       { id: 'webapp', label: 'Application web', desc: 'Un outil sur mesure', icon: 'ph-app-window', min: 3500, max: 6000, days: 30 },
       { id: 'mobile', label: 'Application mobile', desc: 'iPhone et Android', icon: 'ph-device-mobile', min: 4500, max: 8000, days: 40 },
-      { id: 'refonte', label: 'Refonte', desc: 'Moderniser un site existant', icon: 'ph-arrows-clockwise', min: 700, max: 1400, days: 7 }
+      { id: 'refonte', label: 'Refonte', desc: 'Moderniser un site existant', icon: 'ph-arrows-clockwise', min: 700, max: 1400, days: 7 },
     ],
     size: [
       { id: 's', label: 'Petit', desc: '1 à 3 pages', icon: 'ph-file', min: 0, max: 0, days: 0 },
       { id: 'm', label: 'Moyen', desc: '4 à 8 pages', icon: 'ph-files', min: 400, max: 800, days: 4 },
       { id: 'l', label: 'Grand', desc: '9 à 15 pages', icon: 'ph-stack', min: 1000, max: 1800, days: 9 },
-      { id: 'xl', label: 'Très grand', desc: 'Plus de 15 pages', icon: 'ph-stack-plus', min: 2000, max: 3500, days: 16 }
+      { id: 'xl', label: 'Très grand', desc: 'Plus de 15 pages', icon: 'ph-stack-plus', min: 2000, max: 3500, days: 16 },
     ],
     feat: [
       { id: 'contact', label: 'Formulaire de contact', desc: 'Recevoir des messages', icon: 'ph-envelope-simple', min: 100, max: 200, days: 1 },
@@ -63,548 +38,745 @@
       { id: 'admin', label: 'Espace admin', desc: 'Gérer ton contenu toi-même', icon: 'ph-sliders-horizontal', min: 600, max: 1200, days: 6 },
       { id: 'notif', label: 'Notifications', desc: 'E-mails ou alertes mobiles', icon: 'ph-bell', min: 300, max: 600, days: 3 },
       { id: 'map', label: 'Carte', desc: 'Localiser des lieux', icon: 'ph-map-pin', min: 200, max: 400, days: 2 },
-      { id: 'api', label: 'Connexion à un outil', desc: 'Relier un logiciel existant', icon: 'ph-plugs-connected', min: 400, max: 900, days: 4 }
+      { id: 'api', label: 'Connexion à un outil', desc: 'Relier un logiciel existant', icon: 'ph-plugs-connected', min: 400, max: 900, days: 4 },
     ],
     design: [
       { id: 'simple', label: 'Simple et efficace', desc: 'Une base éprouvée, à tes couleurs', icon: 'ph-layout', k: 1 },
       { id: 'custom', label: 'Sur mesure', desc: 'Un design unique pour ta marque', icon: 'ph-paint-brush', k: 1.25 },
-      { id: 'motion', label: 'Sur mesure + animations', desc: 'Avec des effets comme sur ce site', icon: 'ph-sparkle', k: 1.5 }
+      { id: 'motion', label: 'Sur mesure + animations', desc: 'Avec des effets comme sur ce site', icon: 'ph-sparkle', k: 1.5 },
     ],
     extra: [
       { id: 'seo', label: 'Référencement (SEO)', desc: 'Être mieux placé sur Google', icon: 'ph-magnifying-glass', min: 250, max: 450, days: 2 },
       { id: 'textes', label: 'Rédaction des textes', desc: 'Je rédige le contenu avec toi', icon: 'ph-pencil-line', min: 300, max: 600, days: 3 },
-      { id: 'maint', label: 'Maintenance', desc: 'Mises à jour et sauvegardes', icon: 'ph-shield-check', monthly: '40 à 80 € / mois' }
+      { id: 'maint', label: 'Maintenance', desc: 'Mises à jour et sauvegardes', icon: 'ph-shield-check', monthly: '40 à 80 € / mois' },
     ],
     delai: [
       { id: 'normal', label: "Pas d'urgence", desc: 'Délai standard', icon: 'ph-calendar-blank', k: 1, t: 1 },
-      { id: 'urgent', label: 'Urgent', desc: 'Livraison accélérée', icon: 'ph-lightning', k: 1.2, t: .7 }
-    ]
+      { id: 'urgent', label: 'Urgent', desc: 'Livraison accélérée', icon: 'ph-lightning', k: 1.2, t: 0.7 },
+    ],
   };
   const STEPS = [
-    { title: "C'est quoi, ton projet ?", hint: "Choisis ce qui s'en rapproche le plus.", groups: [{ key: 'type' }] },
-    { title: 'Quelle taille ?', hint: 'Une page = un écran différent (accueil, contact, fiche produit…).', groups: [{ key: 'size' }] },
-    { title: "Qu'est-ce qu'il doit savoir faire ?", hint: 'Ajoute autant de blocs que tu veux.', groups: [{ key: 'feat', multi: true }] },
-    { title: 'Quel niveau de design ?', hint: "L'apparence et le niveau de finition.", groups: [{ key: 'design' }] },
-    { title: 'Dernières options', hint: 'Facultatif.', groups: [{ key: 'extra', multi: true, label: 'En plus' }, { key: 'delai', label: "C'est pour quand ?" }] }
+    { short: 'Projet', title: "C'est quoi, ton projet ?", hint: "Choisis ce qui s'en rapproche le plus.", groups: [{ key: 'type' }] },
+    { short: 'Taille', title: 'Quelle taille ?', hint: 'Une page = un écran différent (accueil, contact, fiche produit…).', groups: [{ key: 'size' }] },
+    { short: 'Fonctions', title: "Qu'est-ce qu'il doit savoir faire ?", hint: 'Ajoute autant de blocs que tu veux.', groups: [{ key: 'feat', multi: true }] },
+    { short: 'Design', title: 'Quel niveau de design ?', hint: "L'apparence et le niveau de finition.", groups: [{ key: 'design' }] },
+    { short: 'Options', title: 'Dernières options', hint: 'Facultatif.', groups: [{ key: 'extra', multi: true, label: 'En plus' }, { key: 'delai', label: "C'est pour quand ?" }] },
   ];
-  const A = 'var(--color-accent)';
-  const eur = n => Math.round(n).toLocaleString('fr-FR');
-  const find = (k, id) => EST[k].find(o => o.id === id);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const cl = x => Math.max(0, Math.min(1, x));
-  const pad2 = i => String(i + 1).padStart(2, '0');
-
-  // ------------------------------------------------------------------
-  //  ÉTAT
-  // ------------------------------------------------------------------
-  const state = {
-    svc: 0, step: 0,
-    sel: { type: null, size: null, feat: {}, design: null, extra: {}, delai: 'normal' },
-    shown: { min: 0, max: 0 },
-    projects: FALLBACK_PROJECTS, parcours: FALLBACK_PARCOURS,
-    stacked: window.innerWidth < 760
-  };
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $ = id => document.getElementById(id);
-
-  // ------------------------------------------------------------------
-  //  ESTIMATEUR — calcul
-  // ------------------------------------------------------------------
+  const NAV = [['#about', 'Profil', 'about'], ['#services', 'Services', 'services'], ['#budget', 'Budget', 'budget'], ['#work', 'Projets', 'work'], ['#skills', 'Stack', 'skills'], ['#contact', 'Contact', 'contact']];
+  const find = (k, id) => EST[k].find((o) => o.id === id);
+  const EMPTY_SEL = () => ({ type: null, size: null, feat: {}, design: null, extra: {}, delai: 'normal' });
+  const priceOf = (k, o) => (k === 'type' ? `dès ${eur(o.min)} €` : o.monthly ? `+ ${o.monthly}` : o.k != null ? (o.k > 1 ? `+ ${Math.round((o.k - 1) * 100)} %` : 'inclus') : o.max ? `+ ${eur(o.min)} à ${eur(o.max)} €` : 'inclus');
   function calc(sel) {
     const type = find('type', sel.type); if (!type) return { min: 0, max: 0, wMin: 0, wMax: 0 };
     let min = type.min, max = type.max, days = type.days;
-    const add = o => { if (o && o.min != null) { min += o.min; max += o.max; days += o.days; } };
-    add(find('size', sel.size)); EST.feat.forEach(f => sel.feat[f.id] && add(f));
+    const add = (o) => { if (o && o.min != null) { min += o.min; max += o.max; days += o.days; } };
+    add(find('size', sel.size)); EST.feat.forEach((f) => sel.feat[f.id] && add(f));
     const d = find('design', sel.design) || { k: 1 }; min *= d.k; max *= d.k; days *= d.k;
-    EST.extra.forEach(f => sel.extra[f.id] && add(f));
+    EST.extra.forEach((f) => sel.extra[f.id] && add(f));
     const u = find('delai', sel.delai) || { k: 1, t: 1 }; min *= u.k; max *= u.k; days *= u.t;
     const wMin = Math.max(1, Math.round(days / 5));
-    return { min: Math.round(min / 50) * 50, max: Math.round(max / 50) * 50, wMin, wMax: wMin + Math.max(1, Math.round(wMin * .35)) };
+    return { min: Math.round(min / 50) * 50, max: Math.round(max / 50) * 50, wMin, wMax: wMin + Math.max(1, Math.round(wMin * 0.35)) };
   }
-  let _tw = 0;
+
+  // ---------------- fallback contenu ----------------
+  const MEDIA = 'https://jhyipwupiwacqjrczsna.supabase.co/storage/v1/object/public/';
+  const FB_PROJECTS = [
+    { titre: 'Centauri', index: 1, category: 'Web', acces_url: 'https://centauri-ai.fr', description: "Plateforme SaaS d'orchestration d'IA générative.", image_url: MEDIA + 'medias/projet_1783788391647_n4x19akhnen.png', video_url: MEDIA + 'medias/projet_video_1783788224709_2f4cpevpdm6.mp4' },
+    { titre: 'Nyrvanah', index: 2, category: 'Web', acces_url: 'https://www.nyrvanah.fr/', description: 'Une boutique e-commerce pour une marque de vêtement.', image_url: MEDIA + 'medias/projet_1759393821052_avinzygq6m.png', video_url: MEDIA + 'medias/projet_video_1763056529961_c2mkw38urc6.mp4' },
+    { titre: 'Jardin Enchanté', index: 3, category: 'Web', acces_url: 'https://jardin-enchante.vercel.app/', source_url: 'https://github.com/Teko13/jardin_enchante', description: 'Site e-commerce de vente de fleurs (Next.js, Stripe).', image_url: MEDIA + 'medias/projet_1759393860699_0bwkddcxq9as.png', video_url: MEDIA + 'medias/projet_video_1763056372243_o3iebo4q4rh.mp4' },
+  ];
+  const FB_PARCOURS = [
+    { obtenu_en: '2024-05-15', titre: 'Titre RNCP niveau 6 (Bac +3/4) - Développeur concepteur logiciel', ecole: 'Openclassrooms', diplome_pdf_url: MEDIA + 'docs/diplome_1756508299697_zdti1klvij.pdf' },
+    { obtenu_en: '2022-11-30', titre: 'Titre RNCP niveau 5 (Bac +2) - Développeur intégrateur web', ecole: 'Openclassrooms', diplome_pdf_url: MEDIA + 'docs/diplome_1756508732732_v2m2xdyvut.pdf' },
+  ];
+  const FB_SERVICES = [
+    { titre: 'Site vitrine', description: 'Un site clair et rapide pour présenter ton activité.', tags: ['Next.js', 'WordPress'], est: 'vitrine', icon: 'ph-browser' },
+    { titre: 'E-commerce', description: 'Une boutique en ligne pour vendre tes produits.', tags: ['WooCommerce', 'Next.js', 'Stripe'], est: 'ecommerce', icon: 'ph-shopping-cart' },
+    { titre: 'Application web sur mesure', description: 'Un outil en ligne conçu pour ton besoin.', tags: ['React', 'Node.js', 'Symfony'], est: 'webapp', icon: 'ph-app-window' },
+    { titre: 'Application mobile', description: "Une appli iPhone et Android à partir d'un seul développement.", tags: ['React Native'], est: 'mobile', icon: 'ph-device-mobile' },
+  ];
+  const FB_SKILLS = [
+    { titre: 'Web Full-Stack', description: 'Développement web full-stack, du design à la logique serveur.', tags: ['React.js', 'Next.js', 'TypeScript', 'Node.js'], icon: 'ph-code' },
+    { titre: 'Mobile & CMS', description: 'Applications cross-platform et sites vitrines / e-commerce.', tags: ['React Native', 'WordPress', 'WooCommerce'], icon: 'ph-device-mobile' },
+    { titre: 'Base de donnée', description: 'APIs scalables, authentification forte et bases de données.', tags: ['PostgreSQL', 'MySQL', 'Supabase'], icon: 'ph-database' },
+  ];
+
+  const toTags = (t) => Array.isArray(t) ? t.map((x) => (typeof x === 'string' ? x : (x && (x.nom || x.name || x.label)) || '')).filter(Boolean) : typeof t === 'string' ? t.split(/[,;·|]/).map((x) => x.trim()).filter(Boolean) : [];
+  const splitStack = (d) => { const m = String(d || '').match(/\n?\s*(?:Stack|Technos?|Outils)\s*:\s*([^\n]+)\s*$/i); return m ? { desc: d.slice(0, m.index).trim(), tags: m[1].split(/[,;·|]/).map((x) => x.trim().replace(/\.$/, '')).filter(Boolean) } : { desc: String(d || '').trim(), tags: [] }; };
+  const ordered = (a) => (a.some((x) => x.order != null) ? [...a].sort((x, y) => (x.order ?? 99) - (y.order ?? 99)) : a);
+  const normSvc = (s) => ({ title: s.titre || s.title || 'Service', plain: s.description || s.plain || '', tags: toTags(s.tags), est: s.est || null, icon: (typeof s.icon === 'string' && s.icon.startsWith('ph-')) ? s.icon : 'ph-browser', scene_id: s.scene_id || null, order: s.index ?? s.order ?? null, actif: s.actif !== false });
+  const normSkill = (k) => { const sp = splitStack(k.description || k.desc || ''); const raw = toTags(k.tags); return { title: k.titre || k.title || 'Compétence', desc: sp.desc || k.description || '', tags: raw.length ? raw : sp.tags, icon: (typeof k.icon === 'string' && k.icon.startsWith('ph-')) ? k.icon : 'ph-code', scene_id: k.scene_id || null, order: k.index ?? k.order ?? null }; };
+
+  // ---------------- état ----------------
+  const st = {
+    services: FB_SERVICES.map(normSvc), skills: FB_SKILLS.map(normSkill),
+    projects: FB_PROJECTS, parcours: FB_PARCOURS,
+    scenesById: {}, scenesBySlug: {},
+    svc: 0, sk: 0, step: 0, sel: EMPTY_SEL(), shown: { min: 0, max: 0 },
+    openIdx: -1, attached: false,
+  };
+
+  // ---------------- scènes (shadow DOM, device sombre comme le prototype) ----------------
+  const PH = ['regular', 'fill', 'bold'].map((v) => `<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/${v}/style.css">`).join('');
+  // Palette "ink" (sombre) injectée dans chaque scène : les illustrations sont
+  // toujours des devices sombres, quel que soit le thème (fidèle au prototype).
+  const INK = { '--bg': '#0c0d14', '--bg2': '#13141d', '--card': '#171823', '--ink': '#ececf1', '--muted': '#a6a8b7', '--faint': '#7d8091', '--line': '#272939', '--ok': '#5cc48f', '--code1': '#d79be0', '--code2': '#7fd0b4', '--acc': '#9184d9', '--acc-ink': '#b8afee', '--acc-soft': '#2a2843', '--shadow': '0 1px 2px rgba(0,0,0,.35),0 22px 50px -18px rgba(0,0,0,.8)' };
+  const INK_CSS = ':host{' + Object.entries(INK).map(([k, v]) => `${k}:${v}`).join(';') + '}';
+  function sceneFor(item) {
+    if (item && item.scene_id && st.scenesById[item.scene_id]) return st.scenesById[item.scene_id];
+    return st.scenesBySlug['default'] || null;
+  }
+  function mountScene(host, scene) {
+    const sh = host._sh || (host._sh = host.attachShadow({ mode: 'open' }));
+    const def = (scene && scene.definition) || {};
+    sh.innerHTML = PH + `<style>${INK_CSS}:host{display:block}</style><style>${def.css || ''}</style><div>${def.html || '<div style="aspect-ratio:5/4"></div>'}</div>`;
+  }
+  // Monte la scène d'un item dans le [data-scene] présent dans `root`.
+  function mountSceneIn(root, item) {
+    const box = root.querySelector('[data-scene]'); if (box) mountScene(box, sceneFor(item));
+  }
+  const isMob = () => window.innerWidth < 760;
+  const total2 = (n) => String(n).padStart(2, '0');
+
+  // Flèches de pagination (carrousel mobile)
+  function dotsRow(n, active, act) {
+    return `<div style="display:flex;align-items:center;justify-content:center;gap:2px;margin-top:14px">${Array.from({ length: n }, (_, i) => `<button data-act="${act}" data-i="${i}" style="cursor:pointer;height:44px;padding:0 3px;border:none;background:none;display:flex;align-items:center"><span style="display:block;width:${i === active ? 22 : 6}px;height:6px;border-radius:999px;background:${i === active ? 'var(--acc)' : 'var(--line)'};transition:width .35s cubic-bezier(.2,.7,.2,1),background .35s"></span></button>`).join('')}</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:12.5px;color:var(--faint)"><i class="ph ph-hand-swipe-left" style="font-size:16px"></i>Glisse</div>`;
+  }
+  function wireCarousel(scroller, key, rerender) {
+    if (!scroller) return;
+    scroller.addEventListener('scroll', () => {
+      const c = scroller.children[0]; if (!c) return; const w = c.getBoundingClientRect().width + 12;
+      let i = Math.round(scroller.scrollLeft / w);
+      if (scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 4) i = scroller.children.length - 1;
+      i = Math.max(0, Math.min(scroller.children.length - 1, i));
+      if (i !== st[key]) { st[key] = i; rerender(); }
+    }, { passive: true });
+  }
+
+  // ---------------- SERVICES ----------------
+  function svcCard(sv, i, n) {
+    const on = i === st.svc, cta = sv.est ? 'Estimer ce projet' : 'En parler', ic = sv.est ? 'ph-calculator' : 'ph-chat-circle';
+    return `<div style="flex:0 0 84%;scroll-snap-align:start;padding:22px;border-radius:20px;border:1px solid ${on ? 'var(--acc)' : 'var(--line)'};background:var(--card);display:flex;flex-direction:column;gap:14px;transform:scale(${on ? 1 : 0.96});transition:border-color .3s,transform .45s cubic-bezier(.2,.7,.2,1)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:12px;color:var(--acc-ink)">${pad2(i)} / ${total2(n)}</span><span style="width:40px;height:40px;border-radius:12px;background:var(--acc-soft);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font-size:20px"><i class="ph ${sv.icon}"></i></span></div>
+      <h3 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-.03em;line-height:1.1">${esc(sv.title)}</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.55;color:var(--muted);text-wrap:pretty">${esc(sv.plain)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${sv.tags.map((t) => `<span class="mono" style="padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--muted)">${esc(t)}</span>`).join('')}</div>
+      <button class="btn btn-acc" data-act="svc-go" data-i="${i}" style="margin-top:auto;height:48px;justify-content:center"><i class="ph ${ic}"></i>${cta}</button>
+    </div>`;
+  }
+  function renderServices() {
+    const body = $('services-body'); if (!body) return;
+    const n = st.services.length; if (!n) return;
+    st.svc = Math.min(st.svc, n - 1);
+    const sv = st.services[st.svc];
+    if (isMob()) {
+      body.innerHTML = `<div style="display:flex;flex-direction:column">
+        <div class="scene-host" data-scene style="max-width:460px;width:86%;margin:0 auto"></div>
+        <div data-scroll style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;z-index:1;margin:-44px calc(-1 * clamp(20px,5vw,48px)) 0;padding:4px clamp(20px,5vw,48px) 8px;scroll-padding:0 clamp(20px,5vw,48px)">${st.services.map((s, i) => svcCard(s, i, n)).join('')}</div>
+        ${dotsRow(n, st.svc, 'svc-dot')}</div>`;
+      mountSceneIn(body, sv);
+      wireCarousel(body.querySelector('[data-scroll]'), 'svc', () => { updateDots(body, 'svc'); mountSceneIn(body, st.services[st.svc]); });
+      return;
+    }
+    const cta = sv.est ? 'Estimer ce projet' : 'En parler', ic = sv.est ? 'ph-calculator' : 'ph-chat-circle';
+    body.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,56px);align-items:flex-start">
+      <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;border-top:1px solid var(--line)">
+        ${st.services.map((s, i) => {
+          const on = i === st.svc;
+          return `<div data-hsvc="${i}" style="position:relative;border-bottom:1px solid var(--line)">
+            <button data-act="svc" data-i="${i}" style="cursor:pointer;width:100%;background:none;border:none;padding:clamp(16px,2vw,22px) 0;display:flex;align-items:center;gap:clamp(12px,2vw,22px);text-align:left">
+              <span class="mono" style="flex:none;width:24px;font-size:12px;color:${on ? 'var(--acc-ink)' : 'var(--faint)'};transition:color .4s">${pad2(i)}</span>
+              <span style="flex:1;min-width:0;font-size:clamp(22px,2.7vw,34px);font-weight:500;letter-spacing:-.035em;line-height:1.1;color:${on ? 'var(--ink)' : 'var(--faint)'};transform:translateX(${on ? 10 : 0}px);transition:color .4s,transform .5s cubic-bezier(.2,.7,.2,1)">${esc(s.title)}</span>
+              <span style="flex:none;width:40px;height:40px;border-radius:50%;border:1px solid ${on ? 'var(--ink)' : 'var(--line)'};background:${on ? 'var(--ink)' : 'transparent'};color:${on ? 'var(--bg)' : 'var(--faint)'};display:flex;align-items:center;justify-content:center;font-size:16px;transform:rotate(${on ? 45 : 0}deg);transition:all .5s cubic-bezier(.2,.7,.2,1)"><i class="ph ph-arrow-up-right"></i></span>
+            </button>
+            ${on ? `<p style="margin:0;padding:0 60px 22px clamp(36px,4vw,46px);font-size:15px;line-height:1.6;color:var(--muted);text-wrap:pretty;animation:tf-in .5s cubic-bezier(.2,.7,.2,1) both">${esc(s.plain)}</p>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="flex:1 1 440px;min-width:0;max-width:540px;margin:0 auto;position:sticky;top:92px;display:flex;flex-direction:column;gap:16px">
+        <div class="scene-host" data-scene></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:2px 4px">
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${sv.tags.map((t) => `<span class="mono" style="padding:6px 11px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--muted)">${esc(t)}</span>`).join('')}</div>
+          <button class="btn btn-acc" data-act="svc-go" data-i="${st.svc}" style="height:40px;margin-left:auto"><i class="ph ${ic}"></i>${cta}</button>
+        </div>
+      </div>
+    </div>`;
+    mountSceneIn(body, sv);
+  }
+
+  // ---------------- SKILLS ----------------
+  function skCard(k, i, n) {
+    const on = i === st.sk;
+    return `<div style="flex:0 0 84%;scroll-snap-align:start;padding:22px;border-radius:20px;border:1px solid ${on ? 'var(--acc)' : 'var(--line)'};background:var(--card);display:flex;flex-direction:column;gap:14px;transform:scale(${on ? 1 : 0.96});transition:border-color .3s,transform .45s cubic-bezier(.2,.7,.2,1)">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:12px;color:var(--acc-ink)">${pad2(i)} / ${total2(n)}</span><span style="width:40px;height:40px;border-radius:12px;background:var(--acc-soft);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font-size:20px"><i class="ph ${k.icon}"></i></span></div>
+      <h3 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-.03em;line-height:1.1">${esc(k.title)}</h3>
+      <p style="margin:0;font-size:14.5px;line-height:1.55;color:var(--muted);text-wrap:pretty">${esc(k.desc)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto">${k.tags.map((t) => `<span style="padding:6px 11px;border-radius:999px;border:1px solid var(--line);font-size:12.5px">${esc(t)}</span>`).join('')}</div>
+    </div>`;
+  }
+  function renderSkills() {
+    const body = $('skills-body'); if (!body) return;
+    const n = st.skills.length; if (!n) return;
+    st.sk = Math.min(st.sk, n - 1);
+    const k = st.skills[st.sk];
+    if (isMob()) {
+      body.innerHTML = `<div style="display:flex;flex-direction:column">
+        <div class="scene-host" data-scene style="max-width:460px;width:86%;margin:0 auto"></div>
+        <div data-scroll style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;z-index:1;margin:-44px calc(-1 * clamp(20px,5vw,48px)) 0;padding:4px clamp(20px,5vw,48px) 8px;scroll-padding:0 clamp(20px,5vw,48px)">${st.skills.map((s, i) => skCard(s, i, n)).join('')}</div>
+        ${dotsRow(n, st.sk, 'sk-dot')}</div>`;
+      mountSceneIn(body, k);
+      wireCarousel(body.querySelector('[data-scroll]'), 'sk', () => { updateDots(body, 'sk'); mountSceneIn(body, st.skills[st.sk]); });
+      return;
+    }
+    // Desktop : plaques 3D isométriques (transition fluide) + panneau
+    const g = skGeom(st.sk, n);
+    const plates = st.skills.map((s, i) => {
+      const on = i === st.sk;
+      const mini = s.tags.slice(0, 3).concat(s.tags.length > 3 ? ['+' + (s.tags.length - 3)] : []);
+      return `<div data-plate="${i}" data-hsk="${i}" data-act="sk" data-i="${i}" title="${esc(s.title)}" style="position:absolute;left:50%;top:${g.top(i)}px;width:${g.PW}px;height:${g.PW}px;z-index:${n - i};${plateVarStr(on)};transform:translateX(-50%) rotateX(58deg) rotateZ(-45deg);transform-style:preserve-3d;transition:top .8s cubic-bezier(.2,.8,.2,1);cursor:pointer">
+        <div style="position:absolute;inset:0;border-radius:20px;background:var(--pside);transform:translateZ(-12px);transition:background .5s"></div>
+        <div style="position:absolute;inset:0;border-radius:20px;border:1px solid var(--pbc);background-color:var(--pbg);background-image:linear-gradient(var(--pgrid) 1px,transparent 1px),linear-gradient(90deg,var(--pgrid) 1px,transparent 1px);background-size:24px 24px;color:var(--pfg);padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .5s,color .5s,border-color .5s">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:12px;color:var(--psub);opacity:var(--pop);transition:opacity .4s">${pad2(i)}</span><i class="ph ${s.icon}" style="font-size:26px;color:var(--pic);opacity:var(--pop);transition:opacity .4s"></i></div>
+          <div style="font-size:21px;font-weight:500;letter-spacing:-.03em;line-height:1.05;opacity:var(--pop);transition:opacity .4s">${esc(s.title)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;opacity:var(--pop);transition:opacity .4s">${mini.map((t) => `<span style="padding:3px 8px;border-radius:999px;border:1px solid var(--pchip);font-size:10.5px;color:var(--psub)">${esc(t)}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    }).join('');
+    body.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:clamp(16px,4vw,64px);align-items:center">
+      <div data-reveal="0" style="flex:1.1 1 420px;min-width:0;position:relative;height:${g.stackH}px">
+        <div style="position:absolute;left:50%;bottom:6%;width:70%;height:22%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(12,13,20,.16),transparent 70%)"></div>
+        <div data-plates style="position:absolute;inset:0">${plates}</div>
+      </div>
+      <div style="flex:1 1 360px;min-width:0"><div id="sk-panel-inner" style="display:flex;flex-direction:column;gap:26px">${skPanelInner()}</div></div>
+    </div>`;
+  }
+  function skGeom(ki, n) {
+    const PW = window.innerWidth < 1040 ? 200 : 240, GS = n > 4 ? 30 : 38, SPLIT = Math.round(PW * 0.75) + 18, ACT = 14;
+    const stackH = Math.round(PW * 0.75 + (n - 1) * GS + SPLIT + ACT + 60);
+    const cs = [0]; for (let i = 1; i < n; i++) cs[i] = cs[i - 1] + (i === ki ? SPLIT : i === ki + 1 ? GS + ACT : GS);
+    const off = stackH / 2 - cs[n - 1] / 2 - PW / 2;
+    return { PW, stackH, top: (i) => Math.round(off + cs[i]) };
+  }
+  function plateObj(on) {
+    return on
+      ? { '--pbg': 'var(--ink)', '--pfg': 'var(--bg)', '--psub': 'color-mix(in oklab, var(--bg) 70%, transparent)', '--pic': 'var(--bg)', '--pbc': 'var(--ink)', '--pside': 'var(--acc)', '--pgrid': 'color-mix(in oklab, var(--bg) 14%, transparent)', '--pchip': 'color-mix(in oklab, var(--bg) 30%, transparent)', '--pop': '1' }
+      : { '--pbg': 'var(--card)', '--pfg': 'var(--ink)', '--psub': 'var(--faint)', '--pic': 'var(--acc-ink)', '--pbc': 'var(--line)', '--pside': 'var(--line)', '--pgrid': 'color-mix(in oklab, var(--line) 70%, transparent)', '--pchip': 'var(--line)', '--pop': '0' };
+  }
+  const plateVarStr = (on) => Object.entries(plateObj(on)).map(([k, v]) => `${k}:${v}`).join(';');
+  function skPanelInner() {
+    const n = st.skills.length, ki = st.sk, k = st.skills[ki];
+    return `<div style="display:flex;flex-wrap:wrap;gap:6px">${st.skills.map((s, i) => { const on = i === ki; return `<button data-hsk="${i}" data-act="sk" data-i="${i}" class="mono" style="cursor:pointer;display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;border:1px solid ${on ? 'var(--ink)' : 'var(--line)'};background:${on ? 'var(--ink)' : 'transparent'};color:${on ? 'var(--bg)' : 'var(--muted)'};font-size:13.5px;font-weight:500;transition:all .3s"><span style="font-size:11px;opacity:.6">${pad2(i)}</span>${esc(s.title)}</button>`; }).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:18px;animation:tf-step .55s cubic-bezier(.2,.7,.2,1) both">
+        <div style="display:flex;align-items:flex-end;gap:12px"><span style="font-size:clamp(64px,8vw,112px);font-weight:500;letter-spacing:-.06em;line-height:.8;color:transparent;-webkit-text-stroke:1.2px var(--acc)">${pad2(ki)}</span><span class="mono" style="font-size:12px;color:var(--faint);margin-bottom:6px">/ ${total2(n)}</span></div>
+        <h3 style="margin:0;font-size:clamp(28px,3.4vw,42px);font-weight:500;letter-spacing:-.035em;line-height:1.05">${esc(k.title)}</h3>
+        <p style="margin:0;max-width:460px;font-size:16px;line-height:1.6;color:var(--muted);text-wrap:pretty">${esc(k.desc)}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">${k.tags.map((t) => `<span style="padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px">${esc(t)}</span>`).join('')}</div>
+      </div>`;
+  }
+  // Auto-défilement des plaques (desktop uniquement, pause au survol)
+  let _skAuto = 0;
+  function skAutoStart() {
+    clearInterval(_skAuto);
+    if (isMob() || reduced || st.skHover) return;
+    _skAuto = setInterval(() => {
+      const n = st.skills.length; if (!n || st.skHover || isMob()) return;
+      setSk((st.sk + 1) % n);
+    }, 4000);
+  }
+  function setSk(i) {
+    if (st.sk === i) { skAutoStart(); return; } st.sk = i;
+    const body = $('skills-body');
+    if (!isMob() && body && body.querySelector('[data-plates]')) {
+      const n = st.skills.length, g = skGeom(st.sk, n);
+      body.querySelectorAll('[data-plate]').forEach((pl) => { const idx = +pl.dataset.plate; pl.style.top = g.top(idx) + 'px'; const o = plateObj(idx === st.sk); for (const key in o) pl.style.setProperty(key, o[key]); });
+      const inner = $('sk-panel-inner'); if (inner) inner.innerHTML = skPanelInner();
+    } else renderSkills();
+    skAutoStart();
+  }
+  function updateDots(root, key) {
+    const dots = root.querySelectorAll(`[data-act="${key}-dot"] span`);
+    dots.forEach((s, i) => { s.style.width = (i === st[key] ? 22 : 6) + 'px'; s.style.background = i === st[key] ? 'var(--acc)' : 'var(--line)'; });
+  }
+
+  // ---------------- ESTIMATEUR ----------------
+  let _tw = 0, _priceEls = [];
   function tweenTo(t) {
     cancelAnimationFrame(_tw);
-    const from = { ...state.shown }, t0 = performance.now();
-    if (reduce) { state.shown = { min: t.min, max: t.max }; updatePrice(); return; }
-    const tick = now => {
-      const p = Math.min(1, (now - t0) / 550), e = 1 - Math.pow(1 - p, 3);
-      state.shown = { min: from.min + (t.min - from.min) * e, max: from.max + (t.max - from.max) * e };
+    const from = { ...st.shown }, t0 = performance.now();
+    if (reduced) { st.shown = { min: t.min, max: t.max }; updatePrice(); return; }
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / 650), e = 1 - Math.pow(1 - p, 3);
+      st.shown = { min: from.min + (t.min - from.min) * e, max: from.max + (t.max - from.max) * e };
       updatePrice();
       if (p < 1) _tw = requestAnimationFrame(tick);
     };
     _tw = requestAnimationFrame(tick);
   }
-  let _adv = 0;
+  const priceTxt = () => (st.sel.type ? `${eur(st.shown.min)} – ${eur(st.shown.max)} €` : '— €');
+  function updatePrice() { const t = priceTxt(); _priceEls.forEach((el) => (el.textContent = t)); }
+
   function pick(g, id) {
-    const sel = state.sel;
+    const sel = st.sel;
     if (g.multi) sel[g.key] = { ...sel[g.key], [id]: !sel[g.key][id] }; else sel[g.key] = id;
-    tweenTo(calc(sel)); renderEstimator();
-    clearTimeout(_adv);
-    const st = STEPS[state.step];
-    if (!g.multi && st.groups.length === 1 && state.step < STEPS.length - 1) {
-      _adv = setTimeout(() => { state.step = Math.min(STEPS.length - 1, state.step + 1); renderEstimator(); }, 420);
-    }
-  }
-  function goEstimate(typeId) {
-    if (typeId) { state.sel.type = typeId; state.step = 1; tweenTo(calc(state.sel)); renderEstimator(); }
-    const el = $('estimateur'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+    tweenTo(calc(sel)); renderEst();
+    clearTimeout(pick._a);
+    const step = STEPS[st.step];
+    if (!g.multi && step.groups.length === 1 && st.step < STEPS.length - 1) pick._a = setTimeout(() => { st.step = Math.min(STEPS.length - 1, st.step + 1); renderEst(); }, 450);
   }
 
-  // ------------------------------------------------------------------
-  //  ESTIMATEUR — rendu
-  // ------------------------------------------------------------------
-  const priceOf = (k, o) => k === 'type' ? `dès ${eur(o.min)} €` : o.monthly ? `+ ${o.monthly}` : o.k != null ? (o.k > 1 ? `+ ${Math.round((o.k - 1) * 100)} %` : 'inclus') : o.max ? `+ ${eur(o.min)} à ${eur(o.max)} €` : 'inclus';
-  const isOn = (g, id) => g.multi ? !!state.sel[g.key][id] : state.sel[g.key] === id;
-  const priceText = () => state.sel.type ? `${eur(state.shown.min)} – ${eur(state.shown.max)} €` : '— €';
-  let _priceEls = [];
-  function updatePrice() { const t = priceText(); _priceEls.forEach(el => el.textContent = t); }
+  function renderEst() {
+    const root = $('est-root'); if (!root) return;
+    const sel = st.sel, step = st.step, type = find('type', sel.type), c = calc(sel);
+    const isOn = (g, id) => (g.multi ? !!sel[g.key][id] : sel[g.key] === id);
 
-  function optButton(g, o) {
-    const on = isOn(g, o.id);
-    const ic = on ? A : 'var(--color-neutral-400)';
-    const mark = on ? 'ph-check-circle' : g.multi ? 'ph-plus' : 'ph-circle';
-    const bg = on ? 'color-mix(in srgb, var(--color-accent) 9%, var(--color-bg))' : 'color-mix(in srgb, var(--color-bg) 70%, transparent)';
-    const ring = on ? `0 0 0 1.5px ${A}, 0 0 26px color-mix(in srgb, ${A} 22%, transparent)` : '0 0 0 1px var(--color-neutral-800)';
-    return `<button class="est-opt" data-act="pick" data-g="${g.key}" data-multi="${g.multi ? 1 : 0}" data-id="${o.id}" aria-pressed="${on}" data-glow
-      style="position:relative;overflow:hidden;font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;min-height:112px;padding:14px;border-radius:var(--radius-md);display:flex;flex-direction:column;gap:6px;background:${bg};box-shadow:${ring};transition:box-shadow .2s,background .2s,transform .2s">
-      <span style="position:absolute;inset:0;pointer-events:none;opacity:var(--glow,0);transition:opacity .3s;background:radial-gradient(160px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--color-accent) 14%,transparent),transparent 70%)"></span>
-      <span style="display:flex;justify-content:space-between;align-items:flex-start"><i class="ph ${o.icon}" style="font-size:26px;color:${ic}"></i><i class="ph ${mark}" style="font-size:16px;color:${ic}"></i></span>
-      <span style="font-weight:500;font-size:15px;line-height:1.2">${esc(o.label)}</span>
-      <span style="font-size:12.5px;color:var(--color-neutral-400);line-height:1.35">${esc(o.desc)}</span>
-      <span style="font-size:12px;color:var(--color-neutral-300);margin-top:auto">${esc(priceOf(g.key, o))}</span>
-    </button>`;
-  }
+    const dots = STEPS.map((s, i) => `<button data-act="goto" data-i="${i}" style="cursor:pointer;background:none;border:none;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left"><span style="display:block;width:100%;height:4px;border-radius:4px;background:var(--line);overflow:hidden"><span style="display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(${i <= step ? 1 : 0});transition:transform .5s cubic-bezier(.2,.7,.2,1)"></span></span><span style="font-size:12px;color:${i === step ? 'var(--ink)' : 'var(--faint)'};transition:color .3s">${s.short}</span></button>`).join('');
 
-  function renderEstimator() {
-    const grid = $('estimator-grid'); if (!grid) return;
-    const sel = state.sel, step = state.step, st = STEPS[step];
-    const type = find('type', sel.type);
-    // Étape courante
-    const groupsHtml = st.groups.map(g => {
-      const label = g.label ? `<h6 style="margin:6px 0 0;color:var(--color-neutral-400)">${esc(g.label)}</h6>` : '';
-      const opts = EST[g.key].map(o => optButton(g, o)).join('');
-      return `<div style="display:flex;flex-direction:column;gap:10px">${label}
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:10px">${opts}</div>
-      </div>`;
+    const sView = STEPS[step];
+    const groups = sView.groups.map((g) => {
+      const opts = EST[g.key].map((o) => {
+        const on = isOn(g, o.id);
+        const mark = on ? 'ph-fill ph-check-circle' : (g.multi ? 'ph-plus-circle' : 'ph-circle');
+        return `<button data-act="pick" data-g="${g.key}" data-multi="${g.multi ? 1 : 0}" data-id="${o.id}" aria-pressed="${on}" class="est-opt" style="cursor:pointer;text-align:left;min-height:124px;padding:15px;border-radius:16px;border:1px solid ${on ? 'var(--acc)' : 'var(--line)'};background:${on ? 'var(--acc-soft)' : 'var(--card)'};box-shadow:${on ? '0 0 0 3px var(--acc-soft)' : 'none'};display:flex;flex-direction:column;gap:6px;transition:border-color .25s,background .25s,box-shadow .25s,transform .25s">
+          <span style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;margin-bottom:4px"><i class="ph ${o.icon}" style="font-size:25px;color:${on ? 'var(--acc-ink)' : 'var(--faint)'};transition:color .25s"></i><i class="ph ${mark}" style="font-size:17px;color:${on ? 'var(--acc-ink)' : 'var(--faint)'}"></i></span>
+          <span style="font-size:15px;font-weight:500;line-height:1.25;color:var(--ink)">${esc(o.label)}</span>
+          <span style="font-size:12.5px;line-height:1.4;color:var(--muted)">${esc(o.desc)}</span>
+          <span class="mono" style="margin-top:auto;padding-top:6px;font-size:11px;color:var(--faint)">${esc(priceOf(g.key, o))}</span>
+        </button>`;
+      }).join('');
+      const lbl = g.label ? `<div class="mono" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">${esc(g.label)}</div>` : '';
+      return `<div style="display:flex;flex-direction:column;gap:10px">${lbl}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px">${opts}</div></div>`;
     }).join('');
-    // Pastilles d'étape
-    const dots = STEPS.map((s, i) => {
-      const bg = i <= step ? A : 'var(--color-neutral-800)', glow = i === step ? `0 0 12px ${A}` : 'none';
-      return `<button data-act="goto" data-i="${i}" aria-label="Étape ${i + 1} : ${esc(s.title)}" style="flex:1;height:22px;padding:9px 0;border:0;background:none;cursor:pointer"><span style="display:block;height:4px;border-radius:2px;background:${bg};box-shadow:${glow};transition:background .3s"></span></button>`;
-    }).join('');
-    const stackedBar = state.stacked ? `<div aria-hidden="true" style="position:sticky;top:60px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-md);background:var(--color-bg);box-shadow:0 0 0 1px var(--color-accent),0 8px 24px rgba(0,0,0,.5)"><span style="font-size:12px;color:var(--color-neutral-400)">Budget estimé</span><span data-price style="font-weight:500;font-size:17px;color:var(--color-accent);font-variant-numeric:tabular-nums">${priceText()}</span></div>` : '';
 
-    const leftCard = `<div style="border-radius:var(--radius-lg);padding:clamp(18px,2.4vw,28px);background:color-mix(in srgb,var(--color-surface) 70%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:18px">
-      ${stackedBar}
-      <div style="display:flex;align-items:center;gap:6px">${dots}<span style="font-size:12px;color:var(--color-neutral-400);margin-left:8px;white-space:nowrap">Étape ${step + 1} / ${STEPS.length}</span></div>
-      <div style="display:flex;flex-direction:column;gap:16px;animation:stepIn .35s ease both">
-        <div><h3 style="font-size:clamp(21px,2.4vw,27px);margin:0 0 6px">${esc(st.title)}</h3><p style="margin:0;color:var(--color-neutral-400);font-size:14px">${esc(st.hint)}</p></div>
-        ${groupsHtml}
-      </div>
-      <div style="display:flex;justify-content:space-between;gap:10px">
-        <button class="btn btn-secondary" data-act="prev" ${step === 0 ? 'disabled' : ''}><i class="ph ph-arrow-left"></i> Précédent</button>
-        ${step < STEPS.length - 1 ? `<button class="btn btn-primary" data-act="next" ${!type ? 'disabled' : ''}>Suivant <i class="ph ph-arrow-right"></i></button>` : ''}
-      </div>
-    </div>`;
-
-    // Colonne droite : aperçu + budget
+    // bricks
     const bricks = [];
-    const brick = (o, main) => bricks.push({ icon: o.icon, label: o.label, flex: main ? '1 1 100%' : '1 1 130px',
-      bg: main ? 'color-mix(in srgb, var(--color-accent) 10%, transparent)' : 'color-mix(in srgb, var(--color-surface) 85%, transparent)',
-      ring: main ? `0 0 0 1px ${A}, 0 0 22px color-mix(in srgb, ${A} 20%, transparent)` : '0 0 0 1px var(--color-neutral-800)' });
-    if (type) brick(type, true);
-    const size = find('size', sel.size); if (size) brick({ icon: size.icon, label: size.desc });
-    EST.feat.forEach(f => sel.feat[f.id] && brick(f));
-    const design = find('design', sel.design); if (design) brick(design);
-    EST.extra.forEach(f => sel.extra[f.id] && brick(f));
-    if (sel.delai === 'urgent') brick(find('delai', 'urgent'));
+    const brick = (o, main, stepI, rm) => bricks.push({ icon: o.icon, label: o.label, flex: main ? '1 1 100%' : '1 1 140px', bg: main ? 'var(--acc-soft)' : 'var(--bg)', bc: main ? 'var(--acc)' : 'var(--line)', stepI, rm: rm || '' });
+    if (type) brick(type, true, 0);
+    const size = find('size', sel.size); if (size) brick({ icon: size.icon, label: size.desc }, false, 1);
+    EST.feat.forEach((f) => sel.feat[f.id] && brick(f, false, 2, 'feat:' + f.id));
+    const design = find('design', sel.design); if (design) brick(design, false, 3);
+    EST.extra.forEach((f) => sel.extra[f.id] && brick(f, false, 4, 'extra:' + f.id));
+    if (sel.delai === 'urgent') brick(find('delai', 'urgent'), false, 4, 'delai');
+    const bricksHtml = type ? bricks.map((b) => `<div style="flex:${b.flex};display:flex;align-items:center;gap:8px;padding:10px 10px 10px 12px;border-radius:12px;background:${b.bg};border:1px solid ${b.bc};font-size:13px;animation:tf-brick .55s cubic-bezier(.2,.9,.3,1) both"><i class="ph ${b.icon}" style="font-size:18px;color:var(--acc-ink)"></i><button data-act="goto" data-i="${b.stepI}" title="Modifier" style="cursor:pointer;flex:1;text-align:left;background:none;border:none;padding:0;font-size:13px;color:var(--ink)">${esc(b.label)}</button>${b.rm ? `<button data-act="rm" data-rm="${b.rm}" aria-label="Retirer" style="cursor:pointer;width:22px;height:22px;border-radius:50%;border:none;background:transparent;color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:12px"><i class="ph ph-x"></i></button>` : ''}</div>`).join('')
+      : `<div style="flex:1 1 100%;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--faint);text-align:center;border-radius:14px;border:1px dashed var(--line)"><i class="ph ph-stack-plus" style="font-size:34px;animation:tf-float 3s ease-in-out infinite"></i><span style="font-size:14px;line-height:1.5">Ton projet se construit ici.<br>Choisis un premier bloc.</span></div>`;
 
-    const c = calc(sel), isMobile = sel.type === 'mobile', fancy = sel.design === 'motion';
-    const frameW = isMobile ? '280px' : '640px', frameR = isMobile ? '30px' : '14px';
-    const frameShadow = fancy ? `0 0 0 1px ${A}, 0 0 60px color-mix(in srgb, ${A} 24%, transparent)` : 'var(--shadow-md)';
-    const empty = !type;
-    const bricksHtml = bricks.map(b => `<div style="flex:${b.flex};display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--radius-md);background:${b.bg};box-shadow:${b.ring};font-size:13px;animation:brickIn .5s cubic-bezier(.2,.9,.3,1) both"><i class="ph ${b.icon}" style="font-size:18px;color:var(--color-accent)"></i><span>${esc(b.label)}</span></div>`).join('');
-    const emptyHtml = empty ? `<div style="flex:1 1 100%;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--color-neutral-500);text-align:center;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--color-neutral-800)"><i class="ph ph-stack-plus" style="font-size:34px"></i><span style="font-size:14px">Ton projet se construit ici.<br>Choisis un premier bloc.</span></div>` : '';
+    const nT = Math.max(12, Math.min(30, c.wMax || 12));
+    const ticks = Array.from({ length: nT }, (_, i) => `<span style="flex:1;height:16px;border-radius:3px;background:${!type ? 'var(--line)' : i < c.wMin ? 'var(--acc)' : i < c.wMax ? 'color-mix(in oklab, var(--acc) 35%, transparent)' : 'var(--line)'};transition:background .35s;transition-delay:${i * 18}ms"></span>`).join('');
 
-    const delayText = type ? `${c.wMin} à ${c.wMax} semaines` : 'Délai selon ton projet';
-    const hasMonthly = !!sel.extra.maint;
-    const monthlyHtml = hasMonthly ? `<span style="display:flex;align-items:center;gap:6px"><i class="ph ph-shield-check" style="color:var(--color-accent)"></i>Maintenance : ${esc(find('extra', 'maint').monthly)}</span>` : '';
-    const recap = bricks.map(b => '- ' + b.label).join('\n');
-    const body = type ? `Bonjour Teko,\n\nVoici mon projet :\n${recap}\n\nEstimation affichée : ${eur(c.min)} – ${eur(c.max)} €, ${c.wMin} à ${c.wMax} semaines.\n\n` : 'Bonjour Teko,\n\n';
-    const mailto = 'mailto:tekofabricefolly@gmail.com?subject=' + encodeURIComponent('Demande de devis') + '&body=' + encodeURIComponent(body);
+    const isPhone = sel.type === 'mobile';
+    const frameMax = isPhone ? '300px' : '100%', frameR = isPhone ? '34px' : '18px', frameBc = sel.design === 'motion' ? 'var(--acc)' : 'var(--line)';
+    const pt = priceTxt();
 
-    const rightCol = `<div style="position:sticky;top:76px;display:flex;flex-direction:column;gap:14px">
-      <div style="align-self:center;width:100%;max-width:${frameW};border-radius:${frameR};background:color-mix(in srgb,var(--color-bg) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:${frameShadow};transition:max-width .5s cubic-bezier(.2,.8,.2,1),border-radius .5s,box-shadow .4s;overflow:hidden">
-        <div style="display:flex;align-items:center;gap:6px;padding:10px 14px;background:color-mix(in srgb,var(--color-surface) 80%,transparent)">
-          <span style="width:8px;height:8px;border-radius:50%;background:var(--color-neutral-700)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--color-neutral-700)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--color-accent)"></span>
-          <span style="font-size:12px;color:var(--color-neutral-400);margin-left:6px">${esc(type ? type.label : 'Ton projet')}</span>
+    root.innerHTML = `
+      <div style="flex:1.25 1 520px;min-width:0;padding:clamp(20px,2.6vw,32px);border-radius:24px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:26px">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${dots}</div>
+        <div style="display:flex;flex-direction:column;gap:20px;animation:tf-step .45s cubic-bezier(.2,.7,.2,1) both">
+          <div style="display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:12px;color:var(--acc-ink)">Étape ${step + 1} / 5</span><h3 style="margin:0;font-size:clamp(24px,2.6vw,30px);font-weight:500;letter-spacing:-.03em">${esc(sView.title)}</h3><p style="margin:0;font-size:14px;color:var(--muted)">${esc(sView.hint)}</p></div>
+          ${groups}
         </div>
-        <div style="min-height:230px;padding:14px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px">${emptyHtml}${bricksHtml}</div>
-      </div>
-      <div style="border-radius:var(--radius-lg);padding:clamp(18px,2.4vw,24px);background:color-mix(in srgb,var(--color-surface) 70%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:6px">
-        <h6 style="margin:0;color:var(--color-neutral-400)">Budget estimé</h6>
-        <div aria-live="polite" data-price style="font-size:clamp(30px,4.2vw,46px);font-weight:500;letter-spacing:-.03em;line-height:1.1;color:var(--color-accent);text-shadow:0 0 36px color-mix(in srgb,var(--color-accent) 45%,transparent);font-variant-numeric:tabular-nums">${priceText()}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--color-neutral-200);margin-top:4px">
-          <span style="display:flex;align-items:center;gap:6px"><i class="ph ph-clock" style="color:var(--color-accent)"></i>${esc(delayText)}</span>${monthlyHtml}
+        <div style="display:flex;justify-content:space-between;gap:10px;padding-top:6px">
+          <button class="btn" data-act="prev" ${step === 0 ? 'disabled' : ''}><i class="ph ph-arrow-left"></i>Précédent</button>
+          ${step < STEPS.length - 1 ? `<button class="btn btn-acc" data-act="next" ${!type ? 'disabled' : ''}>Suivant<i class="ph ph-arrow-right"></i></button>` : `<button class="btn btn-acc" data-act="send" style="background:var(--acc-soft)">Voir le récap &amp; envoyer<i class="ph ph-paper-plane-tilt"></i></button>`}
         </div>
-        <p style="font-size:12.5px;color:var(--color-neutral-400);margin:8px 0 6px">Fourchette indicative. Le prix exact dépend des détails, on en parle ensemble.</p>
-        <a href="${mailto}" class="btn btn-primary btn-block" style="padding:12px 18px;font-size:15px">Recevoir un devis précis <i class="ph ph-paper-plane-tilt"></i></a>
       </div>
-    </div>`;
-
-    grid.innerHTML = leftCard + rightCol;
-    _priceEls = Array.from(grid.querySelectorAll('[data-price]'));
+      <aside style="flex:1 1 360px;min-width:0;position:sticky;top:88px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:center">
+          <div style="width:100%;max-width:${frameMax};border-radius:${frameR};background:var(--card);border:1px solid ${frameBc};box-shadow:var(--shadow);overflow:hidden;transition:max-width .6s cubic-bezier(.2,.8,.2,1),border-radius .6s,border-color .4s">
+            <div style="display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)">${isPhone ? '<span style="margin:0 auto;width:60px;height:6px;border-radius:4px;background:var(--line)"></span>' : `<span style="display:flex;align-items:center;gap:6px;width:100%"><span style="width:8px;height:8px;border-radius:50%;background:var(--line)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--line)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--acc)"></span><span style="font-size:12px;color:var(--muted);margin-left:6px">${esc(type ? type.label : 'Ton projet')}</span><span class="mono" style="margin-left:auto;font-size:10.5px;color:var(--faint)">récap modifiable</span></span>`}</div>
+            <div style="min-height:220px;padding:14px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px">${bricksHtml}</div>
+          </div>
+        </div>
+        <div style="padding:24px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Budget estimé</span><button data-act="reset" style="cursor:pointer;background:none;border:none;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--faint);padding:4px"><i class="ph ph-arrow-counter-clockwise"></i>Réinitialiser</button></div>
+          <div aria-live="polite" data-price style="font-size:clamp(34px,3.8vw,48px);font-weight:500;letter-spacing:-.04em;line-height:1.05;color:var(--acc-ink);font-variant-numeric:tabular-nums">${pt}</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)"><i class="ph ph-clock" style="color:var(--acc-ink)"></i>Délai</span><span style="font-size:14px;font-weight:500">${type ? `${c.wMin} à ${c.wMax} semaines` : 'Selon ton projet'}</span></div>
+            <div style="display:flex;gap:3px">${ticks}</div>
+            ${sel.extra.maint ? '<div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)"><i class="ph ph-shield-check" style="color:var(--acc-ink)"></i>Maintenance : 40 à 80 € / mois</div>' : ''}
+          </div>
+          <button class="btn btn-acc" data-act="send" ${!type ? 'disabled' : ''} style="height:50px;justify-content:center">Recevoir un devis précis<i class="ph ph-paper-plane-tilt"></i></button>
+          <div style="font-size:12px;line-height:1.5;color:var(--faint)">Fourchette indicative. Le prix exact dépend des détails, on en parle ensemble.</div>
+        </div>
+      </aside>`;
+    _priceEls = Array.from(root.querySelectorAll('[data-price]'));
   }
 
-  // Délégation des clics de l'estimateur
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-act]'); if (!b || !$('estimator-grid') || !$('estimator-grid').contains(b)) return;
-    const act = b.dataset.act;
-    if (act === 'pick') pick({ key: b.dataset.g, multi: b.dataset.multi === '1' }, b.dataset.id);
-    else if (act === 'goto') { state.step = +b.dataset.i; renderEstimator(); }
-    else if (act === 'prev') { state.step = Math.max(0, state.step - 1); renderEstimator(); }
-    else if (act === 'next') { state.step = Math.min(STEPS.length - 1, state.step + 1); renderEstimator(); }
+  // délégation estimateur
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const root = $('est-root'); const inEst = root && root.contains(b);
+    const a = b.dataset.act;
+    if (a === 'svc') { st.svc = +b.dataset.i; renderServices(); }
+    else if (a === 'svc-go') { const sv = st.services[+b.dataset.i]; if (sv && sv.est) { st.sel.type = sv.est; st.step = 1; tweenTo(calc(st.sel)); renderEst(); scrollToId('budget'); } else scrollToId('contact'); }
+    else if (a === 'sk') { setSk(+b.dataset.i); }
+    else if (a === 'svc-dot' || a === 'sk-dot') { const sc = $(a === 'svc-dot' ? 'services-body' : 'skills-body').querySelector('[data-scroll]'); const c = sc && sc.children[0]; if (c) sc.scrollTo({ left: (+b.dataset.i) * (c.getBoundingClientRect().width + 12), behavior: 'smooth' }); }
+    else if (!inEst) return;
+    else if (a === 'pick') pick({ key: b.dataset.g, multi: b.dataset.multi === '1' }, b.dataset.id);
+    else if (a === 'goto') { st.step = +b.dataset.i; renderEst(); }
+    else if (a === 'prev') { st.step = Math.max(0, st.step - 1); renderEst(); }
+    else if (a === 'next') { st.step = Math.min(STEPS.length - 1, st.step + 1); renderEst(); }
+    else if (a === 'reset') { st.sel = EMPTY_SEL(); st.step = 0; tweenTo({ min: 0, max: 0 }); renderEst(); }
+    else if (a === 'rm') { const [g, id] = b.dataset.rm.split(':'); if (g === 'feat') st.sel.feat[id] = false; else if (g === 'extra') st.sel.extra[id] = false; else if (g === 'delai') st.sel.delai = 'normal'; tweenTo(calc(st.sel)); renderEst(); }
+    else if (a === 'send') { if (!find('type', st.sel.type)) return; st.attached = true; renderContact(); scrollToId('contact'); }
   });
 
-  // ------------------------------------------------------------------
-  //  SERVICES (liste à focus)
-  // ------------------------------------------------------------------
-  const svcRows = [];
-  function renderServices() {
-    const host = $('services-list'); if (!host) return;
-    SERVICES.forEach((s, i) => {
-      const row = document.createElement('div');
-      row.setAttribute('data-reveal', ''); row.setAttribute('data-focus-row', '');
-      row.style.cssText = 'position:relative;cursor:pointer;padding:clamp(12px,2vh,20px) 0;background:linear-gradient(to right,transparent,var(--color-divider) 48px,var(--color-divider) calc(100% - 48px),transparent) no-repeat bottom / 100% 1px';
-      row.innerHTML = `<div data-head style="display:flex;align-items:center;gap:clamp(12px,2.5vw,32px);transition:transform .5s cubic-bezier(.2,.8,.2,1),color .35s">
-          <span style="flex:none;width:26px;font-size:13px;color:var(--color-neutral-500);font-variant-numeric:tabular-nums">${pad2(i)}</span>
-          <h3 data-title style="font-size:clamp(25px,4.6vw,60px);letter-spacing:-.035em;line-height:1.05;margin:0;transition:text-shadow .35s">${esc(s.title)}</h3>
-          <i class="ph ${s.icon}" data-icon style="margin-left:auto;font-size:clamp(26px,3.4vw,46px);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .35s;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--color-accent) 55%,transparent))"></i>
-        </div>
-        <div data-rows style="display:grid;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1)">
-          <div style="overflow:hidden;min-height:0">
-            <div data-body style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:14px 0 8px clamp(0px,5vw,58px);transition:opacity .4s .1s">
-              <p style="flex:1 1 300px;max-width:480px;margin:0;font-size:16px;color:var(--color-neutral-200);text-wrap:pretty">${esc(s.plain)}</p>
-              <div style="display:flex;flex-wrap:wrap;gap:6px">${s.tags.map(t => `<span class="tag tag-neutral">${esc(t)}</span>`).join('')}</div>
-              <button class="btn btn-primary" data-go style="font-size:13px">Estimer <i class="ph ph-arrow-right"></i></button>
-            </div>
-          </div>
-        </div>`;
-      row.addEventListener('mouseenter', () => setSvc(i));
-      row.addEventListener('click', () => setSvc(i));
-      row.querySelector('[data-go]').addEventListener('click', e => { e.stopPropagation(); goEstimate(s.est); });
-      host.appendChild(row);
-      svcRows.push({ head: row.querySelector('[data-head]'), title: row.querySelector('[data-title]'), icon: row.querySelector('[data-icon]'), rows: row.querySelector('[data-rows]'), body: row.querySelector('[data-body]') });
-    });
-    updateServices();
-  }
-  function setSvc(i) { if (state.svc !== i) { state.svc = i; updateServices(); } }
-  function updateServices() {
-    svcRows.forEach((r, i) => {
-      const on = i === state.svc;
-      r.head.style.transform = on ? 'translateX(clamp(0px,2vw,26px))' : 'none';
-      r.head.style.color = on ? A : 'var(--color-neutral-400)';
-      r.title.style.textShadow = on ? `0 0 40px color-mix(in srgb, ${A} 40%, transparent)` : 'none';
-      r.icon.style.transform = on ? 'none' : 'translateX(-24px) rotate(-30deg) scale(.6)';
-      r.icon.style.opacity = on ? '1' : '0';
-      r.rows.style.gridTemplateRows = on ? '1fr' : '0fr';
-      r.body.style.opacity = on ? '1' : '0';
-    });
-  }
-
-  // ------------------------------------------------------------------
-  //  COMPÉTENCES (cartes empilées)
-  // ------------------------------------------------------------------
-  function renderSkills() {
-    const host = $('skills-list'); if (!host) return;
-    host.innerHTML = SKILLS.map((k, i) => `<article data-stack data-glow style="position:sticky;top:calc(76px + ${i * 14}px);overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:clamp(18px,3vw,40px);align-items:center;min-height:clamp(230px,36vh,330px);padding:clamp(22px,3.6vw,46px);border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-md);transform-origin:50% 0;will-change:transform">
-      <span style="position:absolute;inset:0;pointer-events:none;opacity:var(--glow,0);transition:opacity .3s;background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--color-accent) 13%,transparent),transparent 70%)"></span>
-      <div style="display:flex;flex-direction:column;gap:10px;position:relative">
-        <div style="display:flex;align-items:center;gap:12px;color:var(--color-accent)"><span style="font-size:13px;font-variant-numeric:tabular-nums">${pad2(i)}</span><span style="width:28px;height:2px;background:var(--color-accent)"></span><i class="ph ${k.icon}" style="font-size:30px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--color-accent) 55%,transparent))"></i></div>
-        <h3 style="margin:0;font-size:clamp(26px,3.8vw,46px);letter-spacing:-.03em">${esc(k.title)}</h3>
-        <p style="margin:0;font-size:15px;color:var(--color-neutral-300);max-width:420px;text-wrap:pretty">${esc(k.desc)}</p>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;position:relative">${k.tags.map(t => `<span class="skill-pill" style="font-size:clamp(14px,1.4vw,17px);padding:8px 15px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--color-neutral-700);background:color-mix(in srgb,var(--color-bg) 55%,transparent);transition:box-shadow .25s,color .25s,transform .25s">${esc(t)}</span>`).join('')}</div>
-    </article>`).join('');
-  }
-
-  // ------------------------------------------------------------------
-  //  MÉTHODE (mots épinglés) + MARQUEE + PASSIONS
-  // ------------------------------------------------------------------
-  function renderManifesto() {
-    const host = $('manifesto'); if (!host) return;
-    host.innerHTML = MANIFESTO.map((m, i) => `<div data-pin-word style="transform-origin:50% 50%">
-      <div style="font-size:clamp(54px,15vw,230px);font-weight:500;letter-spacing:-.055em;line-height:.9;text-transform:uppercase;color:var(--color-accent);-webkit-text-stroke:1.5px var(--color-accent);transition:color .35s,text-shadow .35s">${esc(m[0])}</div>
-      <div style="display:flex;gap:12px;align-items:baseline;justify-content:inherit;margin-top:20px;font-size:clamp(15px,1.7vw,21px);color:var(--color-neutral-200);transition:opacity .35s"><span style="color:var(--color-accent);font-variant-numeric:tabular-nums">${pad2(i)}</span><span style="max-width:460px;text-wrap:pretty">${esc(m[1])}</span></div>
-    </div>`).join('');
-  }
+  // ---------------- MARQUEE / PARCOURS ----------------
   function renderMarquee() {
-    const techs = Array.from(new Set(SKILLS.flatMap(k => k.tags)));
-    const mq = list => list.concat(list).map((label, i) => i % 4 === 1
-      ? `<span style="color:${A};-webkit-text-stroke:1px ${A};text-shadow:0 0 34px color-mix(in srgb, ${A} 40%, transparent)">${esc(label)}</span>`
-      : `<span style="color:transparent;-webkit-text-stroke:1px var(--color-neutral-600);text-shadow:none">${esc(label)}</span>`).join('');
-    if ($('marquee-a')) $('marquee-a').innerHTML = mq(techs);
-    if ($('marquee-b')) $('marquee-b').innerHTML = mq(techs.slice().reverse());
-  }
-  function renderPassions() {
-    const host = $('passions'); if (!host) return;
-    host.innerHTML = PASSIONS.map(h => `<span class="tag tag-accent" style="font-size:13px;padding:5px 12px">${esc(h)}</span>`).join('');
-  }
-
-  // ------------------------------------------------------------------
-  //  PROJETS (CMS) + PARCOURS (CMS)
-  // ------------------------------------------------------------------
-  function renderProjects() {
-    const host = $('projects-track'); if (!host) return;
-    const list = [...state.projects].filter(p => p.index != null).sort((a, b) => a.index - b.index);
-    host.innerHTML = list.map((p, i) => {
-      const hasMedia = !!(p.image_url || p.video_url);
-      const media = hasMedia ? `<video src="${esc(p.video_url || '')}" poster="${esc(p.image_url || '')}" preload="none" muted loop playsinline style="flex:1.5 1 300px;min-width:0;width:auto;aspect-ratio:16/10;object-fit:cover;background:var(--color-neutral-900)"></video>` : '';
-      const urlBtn = p.acces_url ? `<a href="${esc(p.acces_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size:13px"><i class="ph ph-arrow-square-out"></i> Voir le site</a>` : '';
-      const srcBtn = p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size:13px"><i class="ph ph-github-logo"></i> Code</a>` : '';
-      return `<article data-hcard data-glow class="card proj-card" style="position:relative;overflow:hidden;flex:1 1 min(100%,460px);flex-direction:row;flex-wrap:wrap;padding:0;gap:0;border-radius:var(--radius-lg);background:color-mix(in srgb,var(--color-surface) 90%,transparent);box-shadow:var(--shadow-sm);transition:box-shadow .4s;will-change:transform">
-        <span style="position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--glow,0);transition:opacity .3s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--color-accent) 12%,transparent),transparent 70%)"></span>
-        ${media}
-        <div style="flex:1 1 240px;min-width:0;padding:clamp(18px,2.4vw,30px);display:flex;flex-direction:column;justify-content:center;gap:10px">
-          <span aria-hidden="true" style="font-size:clamp(44px,6vw,84px);font-weight:500;line-height:.9;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px var(--color-neutral-600)">${pad2(i)}</span>
-          <span class="card-kicker">${esc(p.category || 'Projet')}</span>
-          <h3 class="card-title" style="margin:0;font-size:clamp(23px,2.6vw,34px);letter-spacing:-.02em">${esc(p.titre || 'Projet sans titre')}</h3>
-          <p style="margin:0;font-size:14px;color:var(--color-neutral-300);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden">${esc(p.description || '')}</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;position:relative;z-index:2">${urlBtn}${srcBtn}</div>
-        </div>
-      </article>`;
-    }).join('');
-    host.querySelectorAll('video').forEach(v => v.addEventListener('mouseenter', () => { if (v.getAttribute('src')) { const pr = v.play(); pr && pr.catch(() => {}); } }));
+    const el = $('marquee'); if (!el) return;
+    const t = Array.from(new Set(st.skills.flatMap((k) => k.tags)));
+    const list = t.concat(t);
+    el.innerHTML = list.map((m) => `<span style="display:flex;align-items:center;gap:36px;padding-right:36px;font-size:clamp(18px,2vw,24px);font-weight:500;letter-spacing:-.02em;color:var(--muted);white-space:nowrap">${esc(m)}<span style="width:6px;height:6px;transform:rotate(45deg);background:var(--acc)"></span></span>`).join('');
   }
   function renderParcours() {
-    const host = $('parcours'); if (!host) return;
-    const yr = d => { const y = new Date(d).getFullYear(); return y > 1900 ? ' • ' + y : ''; };
-    const list = [...state.parcours].sort((a, b) => new Date(b.obtenu_en) - new Date(a.obtenu_en));
-    host.innerHTML = list.map(p => {
-      const meta = (p.ecole || '') + yr(p.obtenu_en);
-      const pdf = p.diplome_pdf_url ? `<a href="${esc(p.diplome_pdf_url)}" target="_blank" rel="noopener noreferrer" style="font-size:13px;display:inline-flex;align-items:center;gap:5px;text-decoration:none"><i class="ph ph-download-simple"></i> Voir le diplôme</a>` : '';
-      return `<div data-reveal style="display:flex;gap:14px;align-items:flex-start">
-        <span style="flex:none;width:9px;height:9px;margin-top:7px;transform:rotate(45deg);background:var(--color-accent);box-shadow:0 0 12px var(--color-accent)"></span>
-        <div style="display:flex;flex-direction:column;gap:3px">
-          <span style="font-weight:500;font-size:16px;line-height:1.3">${esc(p.titre || '')}</span>
-          <span style="font-size:13px;color:var(--color-neutral-400)">${esc(meta)}</span>
-          ${pdf}
+    const el = $('parcours'); if (!el) return;
+    const yr = (d) => { const y = new Date(d).getFullYear(); return y > 1900 ? ' · ' + y : ''; };
+    const list = [...st.parcours].sort((a, b) => new Date(b.obtenu_en) - new Date(a.obtenu_en));
+    el.innerHTML = list.map((f) => `<div style="position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:10px 0 14px 22px"><span style="position:absolute;left:-5px;top:16px;width:9px;height:9px;transform:rotate(45deg);background:var(--acc)"></span><span style="flex:1 1 280px;display:flex;flex-direction:column;gap:4px"><span style="font-size:15.5px;font-weight:500;line-height:1.35">${esc(f.titre)}</span><span style="font-size:13px;color:var(--muted)">${esc((f.ecole || '') + yr(f.obtenu_en))}</span></span>${f.diplome_pdf_url ? `<a href="${esc(f.diplome_pdf_url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:6px;font-size:13px"><i class="ph ph-seal-check"></i>Voir le diplôme</a>` : ''}</div>`).join('');
+  }
+
+  // ---------------- PROJETS + MODALE ----------------
+  function sortedProjects() { return [...st.projects].filter((p) => p.index != null).sort((a, b) => a.index - b.index); }
+  function renderProjects() {
+    const el = $('work-grid'); if (!el) return;
+    const ps = sortedProjects();
+    el.innerHTML = ps.map((p, i) => `<article data-proj="${i}" style="display:flex;flex-direction:column;gap:18px">
+      <button data-act="open" data-i="${i}" aria-label="Voir ${esc(p.titre || 'projet')}" style="cursor:pointer;position:relative;display:block;width:100%;padding:0;aspect-ratio:16/10;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)">
+        ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.titre || '')}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}
+        ${p.video_url ? `<video data-v src="${esc(p.video_url)}" muted loop playsinline preload="none" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s"></video>` : ''}
+        <span class="mono" style="position:absolute;top:14px;left:14px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:11px;color:var(--ink)">${esc(p.category || 'Projet')}</span>
+        <span style="position:absolute;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:var(--shadow)"><i class="ph ph-arrows-out-simple"></i></span>
+      </button>
+      <div style="display:flex;gap:18px;align-items:flex-start">
+        <span style="font-size:clamp(32px,3.4vw,44px);font-weight:500;letter-spacing:-.05em;line-height:.9;color:transparent;-webkit-text-stroke:1px var(--faint)">${pad2(i)}</span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+          <h3 style="margin:0;font-size:clamp(22px,2.2vw,28px);font-weight:500;letter-spacing:-.03em">${esc(p.titre || 'Projet')}</h3>
+          <p style="margin:0;font-size:14.5px;line-height:1.55;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.description || '')}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:4px;font-size:14px">${p.acces_url ? `<a href="${esc(p.acces_url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:6px;font-weight:500">Voir le site<i class="ph ph-arrow-up-right"></i></a>` : ''}${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:6px;color:var(--muted)"><i class="ph ph-github-logo"></i>Code</a>` : ''}</div>
         </div>
-      </div>`;
-    }).join('');
-  }
-
-  // ------------------------------------------------------------------
-  //  EFFETS DE SCROLL (texte, parallaxe, pin-words, hscroll, stack)
-  // ------------------------------------------------------------------
-  let io = null, st = [], vel = 0, lastTop = null, sraf = 0;
-
-  function splitText(el, mode) {
-    const byChar = mode !== 'read', units = [], label = el.textContent;
-    const walk = node => Array.from(node.childNodes).forEach(ch => {
-      if (ch.nodeType === 1) return walk(ch);
-      if (ch.nodeType !== 3) return;
-      const frag = document.createDocumentFragment();
-      ch.textContent.split(/(\s+)/).forEach(tok => {
-        if (!tok) return;
-        if (/^\s+$/.test(tok)) return frag.appendChild(document.createTextNode(' '));
-        const w = document.createElement('span');
-        if (byChar) {
-          w.style.cssText = 'display:inline-block;white-space:nowrap';
-          Array.from(tok).forEach(c => { const s = document.createElement('span'); s.textContent = c; s.style.cssText = 'display:inline-block;will-change:transform,opacity'; w.appendChild(s); units.push(s); });
-        } else { w.textContent = tok; units.push(w); }
-        frag.appendChild(w);
-      });
-      node.replaceChild(frag, ch);
+      </div>
+    </article>`).join('');
+    el.querySelectorAll('article[data-proj]').forEach((art) => {
+      const v = art.querySelector('video[data-v]');
+      if (!v) return;
+      art.addEventListener('mouseenter', () => { v.style.opacity = '1'; const pr = v.play(); pr && pr.catch(() => {}); });
+      art.addEventListener('mouseleave', () => { v.style.opacity = '0'; v.pause(); });
     });
-    walk(el);
-    if (byChar) el.setAttribute('aria-label', label.replace(/\s+/g, ' ').trim());
-    return units;
   }
-  function scanReveals() {
-    if (!io) return;
-    document.querySelectorAll('[data-reveal]:not([data-rv])').forEach(el => { el.setAttribute('data-rv', '1'); io.observe(el); });
+  function renderModal() {
+    const root = $('modal-root'); if (!root) return;
+    const ps = sortedProjects(); const p = st.openIdx >= 0 ? ps[st.openIdx] : null;
+    if (!p) { root.innerHTML = ''; document.body.style.overflow = ''; return; }
+    document.body.style.overflow = 'hidden';
+    root.innerHTML = `<div data-backdrop style="position:fixed;inset:0;z-index:100;background:rgba(12,13,22,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;animation:tf-fade .3s both">
+      <div data-mstop style="position:relative;width:100%;max-width:960px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 40px 80px -20px rgba(0,0,0,.45);animation:tf-in .5s cubic-bezier(.2,.7,.2,1) both">
+        <div style="position:relative;aspect-ratio:16/9;background:var(--bg2);border-bottom:1px solid var(--line)">
+          ${p.image_url ? `<img src="${esc(p.image_url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : ''}
+          ${p.video_url ? `<video src="${esc(p.video_url)}" autoplay muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>` : ''}
+        </div>
+        <button data-act="mclose" aria-label="Fermer" style="cursor:pointer;position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:17px"><i class="ph ph-x"></i></button>
+        <div style="padding:clamp(22px,3.5vw,36px);display:flex;flex-wrap:wrap;gap:28px">
+          <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:14px">
+            <span class="mono" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink)">${pad2(st.openIdx)} · ${esc(p.category || 'Projet')}</span>
+            <h3 style="margin:0;font-size:clamp(30px,3.6vw,44px);font-weight:500;letter-spacing:-.04em;line-height:1.05">${esc(p.titre || 'Projet')}</h3>
+            <p style="margin:0;font-size:16px;line-height:1.65;color:var(--muted);text-wrap:pretty">${esc(p.description || '')}</p>
+          </div>
+          <div style="flex:0 1 220px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end">
+            ${p.acces_url ? `<a href="${esc(p.acces_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-acc" style="justify-content:center;height:46px">Voir le site<i class="ph ph-arrow-up-right"></i></a>` : ''}
+            ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center;height:46px"><i class="ph ph-github-logo"></i>Code source</a>` : ''}
+            <div style="display:flex;gap:8px"><button class="btn" data-act="mprev" aria-label="Précédent" style="flex:1;justify-content:center;height:46px"><i class="ph ph-arrow-left"></i></button><button class="btn" data-act="mnext" aria-label="Suivant" style="flex:1;justify-content:center;height:46px"><i class="ph ph-arrow-right"></i></button></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
   }
-  function scanText() {
-    document.querySelectorAll('[data-scroll-text]:not([data-st])').forEach(el => {
-      el.setAttribute('data-st', '1'); const mode = el.dataset.scrollText, units = splitText(el, mode);
-      st.push({ el, mode, units, p: -1, seed: units.map(() => Math.random()) });
-    });
-    updateScroll();
-  }
-  function updateScroll() {
-    const vh = window.innerHeight, sk = Math.max(-14, Math.min(14, -vel * .4));
-    // Texte piloté par le scroll
-    st.forEach(it => {
-      const r = it.el.getBoundingClientRect(), n = it.units.length;
-      if (it.mode === 'depart') {
-        const sec = it.el.closest('section') || it.el, p = cl(-sec.getBoundingClientRect().top / (vh * .75));
-        if (p === it.p) return; it.p = p;
-        it.units.forEach((u, i) => { const k = it.seed[i];
-          u.style.transform = p ? `translate(${(i - n / 2) * p * 9}px,${-p * (40 + k * 190)}px) rotate(${(k - .5) * p * 90}deg) scale(${1 + p * k * 1.6})` : '';
-          u.style.opacity = 1 - Math.min(1, p * 1.4 * (.5 + k)); });
-        return;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (b && b.dataset.act === 'open') { st.openIdx = +b.dataset.i; renderModal(); return; }
+    if (b && b.dataset.act === 'mclose') { st.openIdx = -1; renderModal(); return; }
+    if (b && (b.dataset.act === 'mnext' || b.dataset.act === 'mprev')) { const n = sortedProjects().length; st.openIdx = (st.openIdx + (b.dataset.act === 'mnext' ? 1 : -1) + n) % n; renderModal(); return; }
+    // clic sur le fond (hors contenu) → fermer
+    if (e.target.closest('[data-backdrop]') && !e.target.closest('[data-mstop]')) { st.openIdx = -1; renderModal(); }
+  });
+  window.addEventListener('keydown', (e) => { if (st.openIdx < 0) return; if (e.key === 'Escape') { st.openIdx = -1; renderModal(); } if (e.key === 'ArrowRight') { const n = sortedProjects().length; st.openIdx = (st.openIdx + 1) % n; renderModal(); } if (e.key === 'ArrowLeft') { const n = sortedProjects().length; st.openIdx = (st.openIdx - 1 + n) % n; renderModal(); } });
+
+  // ---------------- CONTACT ----------------
+  function renderContact() {
+    const card = $('contact-card'); if (!card) return;
+    const sel = st.sel, type = find('type', sel.type), c = calc(sel);
+    const estSummary = type ? `${type.label} · ${eur(c.min)} – ${eur(c.max)} € · ${c.wMin} à ${c.wMax} sem.` : '';
+    card.innerHTML = `<form id="contact-form" style="display:flex;flex-direction:column;gap:16px" novalidate>
+      <div style="font-size:20px;font-weight:500;letter-spacing:-.02em">Contact express</div>
+      ${st.attached && type ? `<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--acc-soft);animation:tf-brick .55s both"><i class="ph ph-calculator" style="font-size:20px;color:var(--acc-ink)"></i><span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:var(--acc-ink)">Estimation jointe</span><span style="font-size:14px;font-weight:500;color:var(--ink)">${esc(estSummary)}</span></span><button type="button" data-act="detach" aria-label="Retirer" style="cursor:pointer;width:28px;height:28px;border-radius:50%;border:none;background:transparent;color:var(--acc-ink);display:flex;align-items:center;justify-content:center"><i class="ph ph-x"></i></button></div>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)">Nom<input id="cf-name" autocomplete="name" placeholder="Ton nom" style="height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;outline:none"></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)">Email<input id="cf-email" type="email" autocomplete="email" placeholder="toi@exemple.fr" style="height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;outline:none"></label>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)">Message<textarea id="cf-msg" rows="5" placeholder="Ton idée, tes objectifs, ta date idéale…" style="padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;line-height:1.5;resize:vertical;outline:none"></textarea></label>
+      <!-- Honeypot anti-bots : champ invisible, les humains ne le voient pas -->
+      <label aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;width:0;overflow:hidden" tabindex="-1">Ne pas remplir<input id="cf-hp" type="text" autocomplete="off" tabindex="-1"></label>
+      <div id="cf-err" style="font-size:13px;color:#ef8a72;display:none;align-items:center;gap:6px"><i class="ph ph-warning-circle"></i><span></span></div>
+      <button type="submit" id="cf-btn" class="btn btn-acc" style="height:52px;justify-content:center"><span data-cf-label>Envoyer</span><i class="ph ph-paper-plane-tilt" data-cf-ic></i></button>
+    </form>`;
+    const form = $('contact-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('cf-name').value.trim(), email = $('cf-email').value.trim(), msg = $('cf-msg').value.trim(), hp = $('cf-hp').value;
+      const errBox = $('cf-err'); const showErr = (m) => { errBox.style.display = 'flex'; errBox.querySelector('span').textContent = m; };
+      errBox.style.display = 'none';
+      if (!name) return showErr('Indique ton nom.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return showErr('Ton email semble incorrect.');
+      if (!msg && !(st.attached && type)) return showErr('Écris quelques mots sur ton projet.');
+
+      // Construction du récap d'estimation (joint uniquement si "attached")
+      let estimate = null;
+      if (st.attached && type) {
+        const items = ['- ' + type.label];
+        const sz = find('size', sel.size); if (sz) items.push('- ' + sz.desc);
+        EST.feat.forEach((f) => sel.feat[f.id] && items.push('- ' + f.label));
+        const dg = find('design', sel.design); if (dg) items.push('- ' + dg.label);
+        EST.extra.forEach((f) => sel.extra[f.id] && items.push('- ' + f.label));
+        if (sel.delai === 'urgent') items.push('- Urgent');
+        estimate = { label: type.label, price: `${eur(c.min)} – ${eur(c.max)} €`, delay: `${c.wMin} à ${c.wMax} semaines`, items };
       }
-      if (r.bottom < -300 || r.top > vh + 300) return;
-      if (it.mode === 'rise') { it.el.style.transformOrigin = '0 100%'; it.el.style.transform = sk ? `skewX(${sk.toFixed(2)}deg)` : ''; }
-      const read = it.mode === 'read', p = cl((vh * .96 - r.top) / (vh * (read ? .5 : .4)));
-      if (p === it.p) return; it.p = p;
-      const spread = read ? 5 : 7;
-      it.units.forEach((u, i) => {
-        const l = cl((p * (n + spread) - i) / spread);
-        if (read) { u.style.opacity = .18 + .82 * l; return; }
-        const e = 1 - Math.pow(1 - l, 3);
-        u.style.opacity = e; u.style.transformOrigin = '50% 100%'; u.style.transform = l < 1 ? `perspective(500px) translateY(${(1 - e) * .9}em) rotateX(${(1 - e) * -88}deg) scale(${1 + (1 - e) * .5})` : '';
-        u.style.color = l < .8 ? 'var(--color-accent)' : ''; u.style.textShadow = l > 0 && l < .8 ? `0 0 ${Math.round(22 * (1 - l))}px var(--color-accent)` : '';
+
+      const btn = $('cf-btn'), btnLabel = btn.querySelector('[data-cf-label]'), btnIc = btn.querySelector('[data-cf-ic]');
+      btn.disabled = true; btnLabel.textContent = 'Envoi…'; btnIc.className = 'ph ph-circle-notch';
+      btnIc.style.animation = 'tf-spin 0.9s linear infinite';
+
+      try {
+        const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, message: msg, estimate, hp }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) {
+          btn.disabled = false; btnLabel.textContent = 'Envoyer'; btnIc.className = 'ph ph-paper-plane-tilt'; btnIc.style.animation = '';
+          return showErr(j.error || 'Une erreur est survenue. Réessaie.');
+        }
+        card.innerHTML = `<div style="min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
+          <span style="width:76px;height:76px;border-radius:50%;background:var(--acc-soft);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font-size:34px;animation:tf-pop .6s cubic-bezier(.3,1.5,.5,1) both"><i class="ph-bold ph-check"></i></span>
+          <div style="font-size:24px;font-weight:500;letter-spacing:-.02em;animation:tf-in .6s .15s both">Message envoyé</div>
+          <div style="font-size:15px;color:var(--muted);max-width:340px;line-height:1.55;animation:tf-in .6s .25s both">Merci ${esc(name)}, j'ai bien reçu ton message et je te réponds par email rapidement.</div>
+          <button data-act="recontact" style="cursor:pointer;background:none;border:none;color:var(--faint);font-size:13px;animation:tf-in .6s .45s both;margin-top:8px">Envoyer un autre message</button>
+        </div>`;
+      } catch (err) {
+        btn.disabled = false; btnLabel.textContent = 'Envoyer'; btnIc.className = 'ph ph-paper-plane-tilt'; btnIc.style.animation = '';
+        showErr('Problème de connexion. Réessaie.');
+      }
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'detach') { st.attached = false; renderContact(); }
+    else if (b.dataset.act === 'recontact') renderContact();
+  });
+
+  // ---------------- HEADER / NAV / THEME ----------------
+  function renderNav() {
+    const nav = $('nav'); if (!nav) return;
+    nav.innerHTML = NAV.map((n) => `<a href="${n[0]}" data-sec="${n[2]}" style="position:relative;padding:8px 12px;border-radius:8px;color:var(--muted);transition:color .3s">${n[1]}<span style="position:absolute;left:12px;right:12px;bottom:2px;height:1px;background:var(--acc);transform-origin:left;transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.7,.2,1)"></span></a>`).join('');
+    const menu = $('mobile-menu');
+    if (menu) menu.innerHTML = NAV.map((n, i) => `<a href="${n[0]}" data-act="closemenu" style="display:flex;align-items:baseline;gap:14px;font-size:34px;font-weight:500;letter-spacing:-.035em;color:var(--ink);padding:12px 0;border-bottom:1px solid var(--line);animation:tf-step .5s both"><span class="mono" style="font-size:12px;color:var(--acc-ink)">${pad2(i)}</span>${n[1]}</a>`).join('');
+  }
+  function setActiveSection(id) {
+    document.querySelectorAll('#nav a[data-sec]').forEach((a) => {
+      const on = a.dataset.sec === id;
+      a.style.color = on ? 'var(--ink)' : 'var(--muted)';
+      a.querySelector('span').style.transform = `scaleX(${on ? 1 : 0})`;
+    });
+  }
+  function applyThemeIcon() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const i = $('theme-btn').querySelector('i');
+    i.className = 'ph ' + (dark ? 'ph-sun' : 'ph-moon-stars');
+    i.style.transform = `rotate(${dark ? 180 : 0}deg)`;
+  }
+  function wireHeader() {
+    renderNav(); applyThemeIcon();
+    $('theme-btn').addEventListener('click', () => {
+      const root = document.documentElement; root.classList.add('tf-anim');
+      clearTimeout(wireHeader._t); wireHeader._t = setTimeout(() => root.classList.remove('tf-anim'), 650);
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = theme; try { localStorage.setItem('tf-theme', theme); } catch (e) {}
+      applyThemeIcon();
+      renderServices(); renderSkills();
+    });
+    const menuBtn = $('menu-btn'), menu = $('mobile-menu');
+    const setMenu = (open) => { menu.hidden = !open; menuBtn.querySelector('i').className = 'ph ' + (open ? 'ph-x' : 'ph-list'); document.body.style.overflow = open ? 'hidden' : ''; };
+    menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+    menu.addEventListener('click', (e) => { if (e.target.closest('[data-act="closemenu"]')) setMenu(false); });
+    const applyWidth = () => { const narrow = window.innerWidth < 980; $('nav').style.display = narrow ? 'none' : 'flex'; $('nav-cta').style.display = narrow ? 'none' : 'flex'; menuBtn.style.display = narrow ? 'flex' : 'none'; if (!narrow && !menu.hidden) setMenu(false); };
+    applyWidth(); window.addEventListener('resize', applyWidth);
+  }
+  function scrollToId(id) { const el = $(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 68, behavior: 'smooth' }); }
+
+  // ---------------- SCROLL (progress, reveal, active, parallax) ----------------
+  function wireScroll() {
+    const prog = $('progress');
+    window.addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - window.innerHeight; if (prog) prog.style.transform = `scaleX(${h > 0 ? window.scrollY / h : 0})`; }, { passive: true });
+
+    if ('IntersectionObserver' in window && !reduced) {
+      const io = new IntersectionObserver((es) => es.forEach((en) => {
+        if (!en.isIntersecting) return; const el = en.target, d = +el.dataset.reveal || 0;
+        el.style.transitionDelay = d + 'ms'; el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none';
+        io.unobserve(el);
+      }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      const scan = () => document.querySelectorAll('[data-reveal]:not([data-rv])').forEach((el) => {
+        el.setAttribute('data-rv', '1');
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+        el.style.opacity = '0'; el.style.transform = 'translateY(calc(var(--amp) * 3.2)) scale(.985)'; el.style.filter = 'blur(6px)';
+        el.style.transition = 'opacity .9s cubic-bezier(.2,.7,.2,1), transform 1.1s cubic-bezier(.2,.7,.2,1), filter .9s ease';
+        io.observe(el);
       });
-    });
-    // Parallaxe horizontale
-    document.querySelectorAll('[data-scroll-x]').forEach(el => {
-      const r = el.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return;
-      el.style.transform = `translateX(${((r.top + r.height / 2) - vh / 2) * parseFloat(el.dataset.scrollX)}px) skewX(${(sk * 1.2).toFixed(2)}deg)`;
-    });
-    // Services : la ligne active suit le scroll
-    const rows = document.querySelectorAll('[data-focus-row]');
-    if (rows.length && Math.abs(vel) > .05 && rows[0].getBoundingClientRect().top < vh && rows[rows.length - 1].getBoundingClientRect().bottom > 0) {
-      let act = 0; rows.forEach((el, i) => { if (el.getBoundingClientRect().top < vh * .55) act = i; });
-      setSvc(act);
+      scan(); wireScroll._scan = scan;
+
+      const secIO = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && setActiveSection(en.target.id)), { rootMargin: '-45% 0px -50% 0px' });
+      ['about', 'services', 'budget', 'work', 'skills', 'contact'].forEach((id) => { const el = $(id); el && secIO.observe(el); });
     }
-    // Projets : galerie horizontale épinglée
-    document.querySelectorAll('[data-hscroll]').forEach(sec => {
-      const wrap = sec.querySelector(':scope > div'), track = sec.querySelector('[data-htrack]'); if (!wrap || !track) return;
-      const cards = track.querySelectorAll('[data-hcard]'), vw = window.innerWidth;
-      const focus = horiz => cards.forEach(c => {
-        const cr = c.getBoundingClientRect(), v = c.querySelector('video');
-        const d = horiz ? Math.abs(cr.left + cr.width / 2 - vw / 2) / vw : Math.abs(cr.top + cr.height / 2 - vh / 2) / vh;
-        c.style.transform = `scale(${(1 - Math.min(.1, d * .16)).toFixed(3)})`; c.style.opacity = 1 - Math.min(.55, d * (horiz ? .9 : .75));
-        if (v && v.getAttribute('src')) { if (d < .3) { if (v.paused) { v.muted = true; v.loop = true; v.playsInline = true; const pr = v.play(); pr && pr.catch(() => {}); } } else if (!v.paused) v.pause(); }
-      });
-      if (!sec.dataset.pinned) {
-        if (vh < 400 || cards.length < 2) { const r0 = sec.getBoundingClientRect(); if (r0.bottom > -50 && r0.top < vh + 50) focus(false); return; }
-        sec.dataset.pinned = '1'; sec.style.padding = '0';
-        Object.assign(wrap.style, { position: 'sticky', top: '0', height: '100vh', maxWidth: 'none', display: 'flex', flexDirection: 'column', justifyContent: 'center', overflow: 'hidden', padding: '64px clamp(20px,6vw,96px) 14px' });
-        Object.assign(track.style, { flexWrap: 'nowrap', width: 'max-content', willChange: 'transform' });
-        const h2 = wrap.querySelector('h2'); if (h2) h2.style.marginBottom = '16px';
-      }
-      const short = vh < 680;
-      cards.forEach(c => {
-        if (c.dataset.hw === String(short)) return; c.dataset.hw = String(short);
-        c.style.flex = '0 0 min(84vw,860px)'; c.style.width = 'min(84vw,860px)'; c.style.maxHeight = 'calc(100vh - 190px)';
-        const v = c.querySelector('video'), txt = c.lastElementChild, num = txt && txt.firstElementChild, desc = txt && txt.querySelector('p');
-        if (v) v.style.maxHeight = 'calc(100vh - 190px)';
-        if (num) num.style.display = short ? 'none' : ''; if (desc) desc.style.webkitLineClamp = short ? '3' : '5';
-        if (txt) { txt.style.paddingTop = short ? '14px' : ''; txt.style.paddingBottom = short ? '14px' : ''; }
-      });
-      const pad = parseFloat(getComputedStyle(wrap).paddingLeft) || 0, max = Math.max(0, track.scrollWidth - (wrap.clientWidth - 2 * pad)), hgt = Math.round(vh + max);
-      if (sec._h !== hgt) { sec._h = hgt; sec.style.height = hgt + 'px'; }
-      const r = sec.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return;
-      const P = cl(-r.top / Math.max(1, r.height - vh));
-      track.style.transform = `translateX(${(-P * max).toFixed(1)}px) skewX(${(sk * .3).toFixed(2)}deg)`;
-      const bar = sec.querySelector('[data-hbar]'); if (bar) bar.style.transform = `scaleX(${P.toFixed(4)})`;
-      focus(true);
-    });
-    // Compétences : empilement
-    const stack = document.querySelectorAll('[data-stack]');
-    stack.forEach((c, i) => {
-      const nx = stack[i + 1]; if (!nx || nx.parentNode !== c.parentNode) { c.style.transform = ''; c.style.filter = ''; return; }
-      const a = c.getBoundingClientRect(), k = cl(1 - (nx.getBoundingClientRect().top - a.top) / a.height);
-      c.style.transform = k ? `scale(${(1 - k * .07).toFixed(3)})` : ''; c.style.filter = k ? `brightness(${(1 - k * .45).toFixed(3)})` : '';
-    });
-    // Méthode : mots épinglés
-    document.querySelectorAll('[data-pin-words]').forEach(sec => {
-      const words = sec.querySelectorAll('[data-pin-word]'), n = words.length; if (!n) return;
-      if (sec.dataset.pinned !== String(n)) {
-        sec.dataset.pinned = String(n); sec.style.height = (n * 85 + 100) + 'vh'; sec.style.padding = '0';
-        Object.assign(sec.firstElementChild.style, { position: 'sticky', top: '0', height: '100vh', display: 'grid', placeItems: 'center', overflow: 'hidden', maxWidth: 'none', textAlign: 'center' });
-        words.forEach(w => { w.style.gridArea = '1 / 1'; w.style.willChange = 'transform,opacity'; w.style.padding = '0 5vw'; w.lastElementChild.style.justifyContent = 'center'; });
-      }
-      const r = sec.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return;
-      const P = cl((vh * .55 - r.top) / (r.height - vh * .45));
-      words.forEach((w, i) => {
-        const t = P * n - i, last = i === n - 1; let s, o;
-        if (t < 0) { s = .2; o = 0; }
-        else if (t < .3) { const e = 1 - Math.pow(1 - t / .3, 3); s = .2 + .8 * e; o = e; }
-        else if (t < .68 || last) { s = 1 + Math.min(1, (t - .3) / .38) * .1; o = 1; }
-        else { const e = Math.min(1, (t - .68) / .32); s = 1.1 + e * e * 11; o = 1 - e; }
-        const hot = t >= .2 && (t < .74 || last), big = w.firstElementChild;
-        w.style.opacity = o; w.style.visibility = o <= 0 ? 'hidden' : 'visible'; w.style.transform = `scale(${s.toFixed(3)}) skewX(${(sk * .6).toFixed(2)}deg)`;
-        big.style.color = hot ? 'var(--color-accent)' : 'transparent';
-        big.style.textShadow = hot ? '0 0 70px color-mix(in srgb, var(--color-accent) 50%, transparent)' : 'none';
-        w.lastElementChild.style.opacity = hot ? 1 : 0;
-      });
+
+    const hero = $('hero-illu');
+    if (hero && !reduced) window.addEventListener('pointermove', (e) => {
+      if (window.scrollY >= window.innerHeight) return;
+      const x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
+      hero.querySelectorAll('[data-depth]').forEach((l) => { const d = +l.dataset.depth; l.style.translate = `${(-x * d).toFixed(1)}px ${(-y * d).toFixed(1)}px`; });
+    }, { passive: true });
+
+    $('copy-btn').addEventListener('click', () => {
+      try { navigator.clipboard.writeText('tekofabricefolly@gmail.com'); } catch (e) {}
+      const btn = $('copy-btn'); btn.querySelector('i').className = 'ph ph-check'; btn.querySelector('span').textContent = 'Copié'; btn.style.color = 'var(--ok)';
+      clearTimeout($('copy-btn')._t); $('copy-btn')._t = setTimeout(() => { btn.querySelector('i').className = 'ph ph-copy'; btn.querySelector('span').textContent = 'Copier'; btn.style.color = 'var(--muted)'; }, 1800);
     });
   }
 
-  // ------------------------------------------------------------------
-  //  LUEUR CURSEUR ([data-glow])
-  // ------------------------------------------------------------------
-  let _glow = null;
-  document.addEventListener('pointermove', e => {
-    const el = e.target.closest && e.target.closest('[data-glow]');
-    if (_glow && _glow !== el) _glow.style.setProperty('--glow', '0');
-    if (el) { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); el.style.setProperty('--glow', '1'); }
-    _glow = el;
-  }, { passive: true });
+  function renderDynamic() { renderServices(); renderSkills(); renderEst(); renderProjects(); renderMarquee(); renderParcours(); if (wireScroll._scan) wireScroll._scan(); }
 
-  // ------------------------------------------------------------------
-  //  FOND VFX (three.js)
-  // ------------------------------------------------------------------
-  let vfx = null;
-  function bootVFX() {
-    const canvas = $('vfx-canvas'); if (!canvas) return;
-    if (!window.THREE || !window.TekoVFX) return setTimeout(bootVFX, 80);
-    try { vfx = window.TekoVFX.create(canvas, { accent: '#E8FF3A', intensity: 5 }); } catch (e) { console.warn('VFX indisponible', e); }
+  // ---------------- SKELETONS (shimmer) ----------------
+  function skelServices() {
+    const el = $('services-body'); if (!el) return;
+    if (isMob()) {
+      el.innerHTML = `<div style="display:flex;flex-direction:column">
+        <div class="sk-box" style="aspect-ratio:5/4;max-width:460px;width:86%;margin:0 auto;border-radius:16px"></div>
+        <div style="display:flex;gap:12px;margin:-44px calc(-1 * clamp(20px,5vw,48px)) 0;padding:4px clamp(20px,5vw,48px) 8px;position:relative;z-index:1;overflow:hidden">
+          ${Array.from({length:2},()=>`<div style="flex:0 0 84%;padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div class="sk-box sk-line" style="width:60px"></div><div class="sk-box" style="width:40px;height:40px;border-radius:12px"></div></div>
+            <div class="sk-box sk-line" style="width:70%;height:22px"></div>
+            <div class="sk-wrap"><div class="sk-box sk-line" style="width:95%"></div><div class="sk-box sk-line" style="width:80%"></div></div>
+            <div style="display:flex;gap:6px"><div class="sk-box" style="width:56px;height:22px;border-radius:999px"></div><div class="sk-box" style="width:72px;height:22px;border-radius:999px"></div></div>
+            <div class="sk-box" style="margin-top:auto;height:48px;border-radius:999px"></div>
+          </div>`).join('')}
+        </div></div>`;
+      return;
+    }
+    el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,56px);align-items:flex-start">
+      <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;border-top:1px solid var(--line)">
+        ${Array.from({length:6},()=>`<div style="display:flex;align-items:center;gap:clamp(12px,2vw,22px);padding:clamp(16px,2vw,22px) 0;border-bottom:1px solid var(--line)">
+          <div class="sk-box sk-line" style="width:24px;height:12px;flex:none"></div>
+          <div class="sk-box sk-line" style="flex:1;max-width:60%;height:28px"></div>
+          <div class="sk-box" style="width:40px;height:40px;border-radius:50%;flex:none"></div>
+        </div>`).join('')}
+      </div>
+      <div style="flex:1 1 440px;min-width:0;max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+        <div class="sk-box" style="aspect-ratio:5/4;border-radius:16px"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><div class="sk-box" style="width:70px;height:26px;border-radius:999px"></div><div class="sk-box" style="width:90px;height:26px;border-radius:999px"></div><div class="sk-box" style="margin-left:auto;width:160px;height:40px;border-radius:999px"></div></div>
+      </div>
+    </div>`;
+  }
+  function skelSkills() {
+    const el = $('skills-body'); if (!el) return;
+    if (isMob()) {
+      el.innerHTML = `<div style="display:flex;flex-direction:column">
+        <div class="sk-box" style="aspect-ratio:5/4;max-width:460px;width:86%;margin:0 auto;border-radius:16px"></div>
+        <div style="display:flex;gap:12px;margin:-44px calc(-1 * clamp(20px,5vw,48px)) 0;padding:4px clamp(20px,5vw,48px) 8px;position:relative;z-index:1;overflow:hidden">
+          ${Array.from({length:2},()=>`<div style="flex:0 0 84%;padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div class="sk-box sk-line" style="width:60px"></div><div class="sk-box" style="width:40px;height:40px;border-radius:12px"></div></div>
+            <div class="sk-box sk-line" style="width:70%;height:22px"></div>
+            <div class="sk-wrap"><div class="sk-box sk-line" style="width:95%"></div><div class="sk-box sk-line" style="width:80%"></div></div>
+            <div style="display:flex;gap:6px;margin-top:auto"><div class="sk-box" style="width:70px;height:26px;border-radius:999px"></div><div class="sk-box" style="width:90px;height:26px;border-radius:999px"></div></div>
+          </div>`).join('')}
+        </div></div>`;
+      return;
+    }
+    el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:clamp(16px,4vw,64px);align-items:center">
+      <div style="flex:1.1 1 420px;min-width:0;position:relative;height:420px;display:flex;align-items:center;justify-content:center">
+        <div class="sk-box" style="width:240px;height:240px;border-radius:20px;transform:rotateX(58deg) rotateZ(-45deg)"></div>
+      </div>
+      <div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${Array.from({length:4},()=>`<div class="sk-box" style="width:120px;height:38px;border-radius:999px"></div>`).join('')}</div>
+        <div class="sk-box sk-line" style="width:72px;height:72px;border-radius:12px"></div>
+        <div class="sk-box sk-line" style="width:60%;height:34px"></div>
+        <div class="sk-wrap"><div class="sk-box sk-line" style="width:95%"></div><div class="sk-box sk-line" style="width:80%"></div><div class="sk-box sk-line" style="width:70%"></div></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">${Array.from({length:4},()=>`<div class="sk-box" style="width:80px;height:36px;border-radius:999px"></div>`).join('')}</div>
+      </div>
+    </div>`;
+  }
+  function skelProjects() {
+    const el = $('work-grid'); if (!el) return;
+    el.innerHTML = Array.from({length:3},()=>`<div style="display:flex;flex-direction:column;gap:18px">
+      <div class="sk-box" style="width:100%;aspect-ratio:16/10;border-radius:20px"></div>
+      <div style="display:flex;gap:18px;align-items:flex-start">
+        <div class="sk-box sk-line" style="width:48px;height:48px;flex:none;border-radius:8px"></div>
+        <div class="sk-wrap" style="flex:1"><div class="sk-box sk-line" style="width:55%;height:26px"></div><div class="sk-box sk-line" style="width:95%"></div><div class="sk-box sk-line" style="width:70%"></div></div>
+      </div>
+    </div>`).join('');
+  }
+  function skelParcours() {
+    const el = $('parcours'); if (!el) return;
+    el.innerHTML = Array.from({length:2},()=>`<div style="position:relative;display:flex;align-items:flex-start;gap:16px;padding:10px 0 14px 22px">
+      <span style="position:absolute;left:-5px;top:16px;width:9px;height:9px;transform:rotate(45deg);background:var(--line)"></span>
+      <div class="sk-wrap" style="flex:1"><div class="sk-box sk-line" style="width:80%"></div><div class="sk-box sk-line" style="width:40%;height:10px"></div></div>
+    </div>`).join('');
+  }
+  function renderSkeletons() { skelServices(); skelSkills(); skelProjects(); skelParcours(); }
+
+  // ---------------- DATA ----------------
+  let _rendered = false;
+  function finishRender() { if (_rendered) return; _rendered = true; renderDynamic(); }
+  async function loadLive() {
+    const get = (p) => fetch(API + p).then((r) => r.json()).then((r) => (r && r.success && Array.isArray(r.data) ? r.data : null)).catch(() => null);
+    // Sécurité : si le réseau traîne, on bascule sur les fallbacks après 3s.
+    const safety = setTimeout(finishRender, 3000);
+    const [sc, sv, sk, pr, pa] = await Promise.all([get('scenes'), get('services'), get('competences'), get('projets'), get('parcours')]);
+    clearTimeout(safety);
+    if (sc && sc.length) { st.scenesById = {}; st.scenesBySlug = {}; sc.forEach((s) => { st.scenesById[s.id] = s; st.scenesBySlug[s.slug] = s; }); }
+    if (sv && sv.length) st.services = ordered(sv.map(normSvc)).filter((s) => s.actif);
+    if (sk && sk.length) st.skills = ordered(sk.map(normSkill));
+    if (pr && pr.length) st.projects = pr;
+    if (pa && pa.length) st.parcours = pa;
+    st.svc = 0; st.sk = 0;
+    finishRender();
   }
 
-  // ------------------------------------------------------------------
-  //  CMS
-  // ------------------------------------------------------------------
-  function loadLive() {
-    const api = 'https://teko-portfolio-cms.vercel.app/api/portfolio/';
-    const get = (p, key, render) => fetch(api + p).then(r => r.json()).then(r => { if (r.success && Array.isArray(r.data) && r.data.length) { state[key] = r.data; render(); } }).catch(() => {});
-    get('projets', 'projects', renderProjects);
-    get('parcours', 'parcours', renderParcours);
-  }
-
-  // ------------------------------------------------------------------
-  //  INIT
-  // ------------------------------------------------------------------
+  // ---------------- INIT ----------------
   function init() {
-    renderManifesto(); renderServices(); renderEstimator(); renderProjects();
-    renderPassions(); renderParcours(); renderMarquee(); renderSkills();
+    wireHeader(); wireScroll();
+    renderContact();
+    renderEst(); renderMarquee(); // contenu non lié à la BDD, rendu direct
+    renderSkeletons();            // skeletons pour services/skills/projets/parcours
+    setActiveSection('about');
 
-    // Resize : bascule la barre budget mobile de l'estimateur
-    window.addEventListener('resize', () => {
-      const s = window.innerWidth < 760;
-      if (s !== state.stacked) { state.stacked = s; renderEstimator(); }
+    // Hover desktop : change la scène des services / la plaque active des compétences
+    document.addEventListener('mouseover', (e) => {
+      if (window.innerWidth < 760) return;
+      const r = e.target.closest('[data-hsvc]');
+      if (r) { const i = +r.dataset.hsvc; if (st.svc !== i) { st.svc = i; renderServices(); } return; }
+      const k = e.target.closest('[data-hsk]');
+      if (k) setSk(+k.dataset.hsk);
     });
 
-    if (!reduce && 'IntersectionObserver' in window) {
-      io = new IntersectionObserver(es => es.forEach(en => {
-        if (!en.isIntersecting) return; io.unobserve(en.target);
-        const i = Math.min(6, Array.prototype.indexOf.call(en.target.parentNode.children, en.target));
-        en.target.animate([{ opacity: 0, transform: 'translateY(28px)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 750, delay: i * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
-      }), { threshold: .05 });
-      scanReveals(); scanText();
-      const tick = () => {
-        const f = document.querySelector('[data-pose]'), top = f ? f.getBoundingClientRect().top : 0;
-        if (lastTop != null) vel += (Math.max(-90, Math.min(90, top - lastTop)) - vel) * .3;
-        lastTop = top; updateScroll(); vel *= .88;
-        if (Math.abs(vel) > .08) sraf = requestAnimationFrame(tick); else { vel = 0; sraf = 0; updateScroll(); }
-      };
-      const onScroll = () => { if (!sraf) sraf = requestAnimationFrame(tick); };
-      window.addEventListener('scroll', onScroll, { passive: true, capture: true });
-      window.addEventListener('resize', onScroll);
-      // Rescan après ajout de contenu dynamique (projets, parcours)
-      const mo = new MutationObserver(() => { clearTimeout(mo._t); mo._t = setTimeout(() => { scanReveals(); scanText(); }, 60); });
-      mo.observe(document.body, { childList: true, subtree: true });
-      updateScroll();
+    // Resize : re-render des sections responsives au changement de palier
+    let bucket = layoutBucket();
+    window.addEventListener('resize', () => {
+      clearTimeout(init._rz);
+      init._rz = setTimeout(() => { const b = layoutBucket(); if (b !== bucket) { bucket = b; renderServices(); renderSkills(); skAutoStart(); } }, 160);
+    });
+
+    // Auto-défilement des plaques : pause au survol / sortie du viewport
+    const sk = $('skills'); if (sk) {
+      sk.addEventListener('pointerenter', () => { st.skHover = true; clearInterval(_skAuto); });
+      sk.addEventListener('pointerleave', () => { st.skHover = false; skAutoStart(); });
+      if ('IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting ? skAutoStart() : clearInterval(_skAuto)), { threshold: 0.1 }).observe(sk);
     }
+    skAutoStart();
 
     loadLive();
-    bootVFX();
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function layoutBucket() { const w = window.innerWidth; return (w < 760 ? 'm' : 'd') + (w < 1040 ? '1' : '2'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

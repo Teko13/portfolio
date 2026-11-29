@@ -5,214 +5,260 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teko Fabrice Folly - Développeur Web et Mobile Full-Stack | Portfolio</title>
-    <meta name="description" content="Développeur Web et Mobile Full-Stack basé en France. Spécialisé en React, Next.js, Node.js, PHP/Symfony, React Native et WordPress. Création d'applications web et mobiles performantes, sécurisées et optimisées UX. Disponible pour projets freelance et.">
-    <meta name="keywords" content="développeur web, développeur mobile, full-stack developer, React, Next.js, Node.js, PHP, Symfony, React Native, WordPress, développeur freelance, portfolio développeur, développement web France">
+    <meta name="description" content="Teko Fabrice Folly, développeur web et mobile freelance en France. De l'idée à la mise en ligne : sites vitrines, e-commerce, applications web et mobiles. React, Next.js, Node.js, React Native, WordPress.">
+    <meta name="keywords" content="développeur web, développeur mobile, freelance, React, Next.js, Node.js, React Native, WordPress, site vitrine, e-commerce, application web, développeur France">
     <meta name="author" content="Teko Fabrice Folly">
     <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Teko Fabrice Folly - Développeur Web et Mobile Full-Stack">
-    <meta property="og:description" content="Développeur Web et Mobile Full-Stack spécialisé en technologies modernes. Création d'applications performantes et sécurisées.">
+    <meta property="og:title" content="Teko Fabrice Folly - Développeur Web et Mobile Freelance">
+    <meta property="og:description" content="De l'idée à la mise en ligne : sites, e-commerce et applications web & mobiles sur mesure.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://teko-fabrice.vercel.app/">
     <meta property="og:image" content="https://teko-fabrice.vercel.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Teko Fabrice Folly - Développeur Web et Mobile Full-Stack">
-    <meta name="twitter:description" content="Développeur Web et Mobile Full-Stack basé en France. Spécialisé en React, Next.js, Node.js et technologies modernes.">
+    <meta name="twitter:title" content="Teko Fabrice Folly - Développeur Web et Mobile Freelance">
+    <meta name="twitter:description" content="De l'idée à la mise en ligne : sites, e-commerce et applications web & mobiles sur mesure.">
     <meta name="twitter:image" content="https://teko-fabrice.vercel.app/og-image.png">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
-    <link rel="stylesheet" href="nocturne.css?v=3.0">
-    <link rel="stylesheet" href="theme.css?v=3.0">
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+    <link rel="stylesheet" href="theme.css?v=4.3">
     <link rel="canonical" href="https://teko-fabrice.vercel.app/">
+    <script>try{var t=localStorage.getItem('tf-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 
 <body>
 
-    <canvas id="vfx-canvas" aria-hidden="true"
-        style="position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;background:var(--color-bg)"></canvas>
+    <div id="progress" style="position:fixed;top:0;left:0;right:0;height:2px;z-index:60;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);pointer-events:none"></div>
 
-    <div style="position:relative;z-index:1">
+    <header style="position:fixed;top:0;left:0;right:0;z-index:50;background:color-mix(in oklab,var(--bg) 80%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid color-mix(in oklab,var(--line) 70%,transparent)">
+        <div class="wrap" style="height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+            <a href="#hero" style="display:flex;align-items:center;gap:12px;color:var(--ink)">
+                <img src="favicon.svg?v=3" alt="Teko" width="38" height="38" style="display:block;width:38px;height:38px;border-radius:9px">
+                <span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-weight:500;font-size:15px;letter-spacing:-.01em">Teko Fabrice</span><span class="mono" style="font-size:10.5px;color:var(--faint);letter-spacing:.04em">dev web &amp; mobile</span></span>
+            </a>
+            <nav id="nav" style="display:flex;align-items:center;gap:2px;font-size:14px"></nav>
+            <div style="display:flex;align-items:center;gap:8px">
+                <button id="theme-btn" aria-label="Changer de thème" style="width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--ink);overflow:hidden">
+                    <i class="ph ph-moon-stars" style="display:block;transition:transform .6s cubic-bezier(.3,1.4,.5,1)"></i>
+                </button>
+                <a href="#budget" id="nav-cta" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--acc);color:var(--acc-ink);font-size:14px;font-weight:500">Estimer mon projet<i class="ph ph-arrow-right"></i></a>
+                <button id="menu-btn" aria-label="Menu" style="display:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--ink)"><i class="ph ph-list"></i></button>
+            </div>
+        </div>
+        <div id="mobile-menu" hidden style="position:absolute;top:68px;left:0;right:0;height:calc(100vh - 68px);background:var(--bg);padding:24px clamp(20px,5vw,48px);animation:tf-fade .25s both"></div>
+    </header>
 
-        <div id="site-header"></div>
-        <script src="header.js?v=3.0"></script>
-
-        <!-- ============================== ACCUEIL ============================== -->
-        <section id="accueil" data-pose="hero"
-            style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px clamp(20px,6vw,96px) clamp(80px,calc((1100px - 100vw) * 999),46vh)">
-            <div style="max-width:640px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
-                <span data-reveal class="tag tag-outline" style="gap:8px;padding:5px 12px"><span
-                        style="width:7px;height:7px;border-radius:50%;background:var(--color-accent);animation:pulseDot 1.8s infinite"></span>Disponible pour freelance</span>
-                <h1 data-reveal data-scroll-text="depart"
-                    style="font-size:clamp(40px,6.6vw,88px);letter-spacing:-.035em;line-height:1.02;margin:0;text-wrap:balance">
-                    Ton site ou ton appli, <span
-                        style="color:var(--color-accent);text-shadow:0 0 42px color-mix(in srgb,var(--color-accent) 45%,transparent)">de
-                        l'idée à la mise en ligne.</span></h1>
-                <p data-reveal
-                    style="font-size:clamp(16px,1.5vw,19px);color:var(--color-neutral-300);max-width:520px;margin:0;text-wrap:pretty">
-                    Je suis Teko Fabrice, développeur web et mobile freelance. Je conçois, développe et mets en ligne ton
-                    projet, que tu sois un particulier, une association ou une entreprise.</p>
-                <div data-reveal style="display:flex;flex-wrap:wrap;gap:12px">
-                    <a href="#estimateur" class="btn btn-primary"
-                        style="padding:13px 22px;font-size:15px;box-shadow:0 0 28px color-mix(in srgb,var(--color-accent) 22%,transparent)">Estimer
-                        mon projet <i class="ph ph-arrow-right"></i></a>
-                    <a href="#projets" class="btn btn-secondary" style="padding:13px 22px;font-size:15px">Voir mes
-                        projets</a>
+    <main style="padding-top:68px">
+        <!-- ============ HERO ============ -->
+        <section id="hero" style="scroll-margin-top:68px;position:relative;overflow:hidden">
+            <div class="wrap" style="padding-top:clamp(40px,7vw,96px);padding-bottom:clamp(40px,5vw,64px);display:flex;flex-wrap:wrap;align-items:center;gap:clamp(40px,5vw,64px)">
+                <div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:28px">
+                    <span style="display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--muted);animation:tf-in .8s cubic-bezier(.2,.7,.2,1) both"><span style="width:8px;height:8px;border-radius:50%;background:var(--ok);animation:tf-pulse 1.8s ease-out infinite"></span>Disponible pour freelance</span>
+                    <h1 style="margin:0;font-size:clamp(44px,6.4vw,86px);font-weight:500;letter-spacing:-.045em;line-height:1;text-wrap:balance" id="hero-title">
+                        <span style="display:inline-block;animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .05s both">Ton</span> <span style="display:inline-block;animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .12s both">site</span> <span style="display:inline-block;animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .19s both">ou</span> <span style="display:inline-block;animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .26s both">ton</span> <span style="display:inline-block;animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .33s both">appli,</span> <span style="display:inline-block;color:var(--acc-ink);animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .46s both">de</span> <span style="display:inline-block;color:var(--acc-ink);animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .53s both">l'idée</span> <span style="display:inline-block;color:var(--acc-ink);animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .6s both">à</span> <span style="display:inline-block;color:var(--acc-ink);animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .67s both">la</span> <span style="display:inline-block;color:var(--acc-ink);animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .74s both">mise</span> <span style="display:inline-block;color:var(--acc-ink);animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .81s both">en</span> <span style="display:inline-block;color:var(--acc-ink);animation:tf-word .9s cubic-bezier(.2,.7,.2,1) .88s both">ligne.</span>
+                    </h1>
+                    <p style="margin:0;max-width:520px;font-size:clamp(16px,1.4vw,18px);line-height:1.6;color:var(--muted);text-wrap:pretty;animation:tf-in .9s cubic-bezier(.2,.7,.2,1) 1s both">Je suis Teko Fabrice, développeur web et mobile freelance. Je conçois, développe et mets en ligne ton projet, que tu sois un particulier, une association ou une entreprise.</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;animation:tf-in .9s cubic-bezier(.2,.7,.2,1) 1.15s both">
+                        <a href="#budget" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 22px;border-radius:999px;border:1px solid var(--acc);color:var(--acc-ink);font-weight:500;font-size:15px;box-shadow:0 0 0 6px var(--acc-soft);transition:box-shadow .35s,background .35s"><i class="ph ph-calculator" style="font-size:18px"></i>Estimer mon projet</a>
+                        <a href="#work" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 22px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:15px">Voir mes projets<i class="ph ph-arrow-down-right"></i></a>
+                    </div>
+                </div>
+                <div style="flex:1 1 400px;min-width:0;display:flex;justify-content:center;animation:tf-fade 1.2s ease .3s both">
+                    <div id="hero-illu" style="position:relative;width:100%;max-width:540px;aspect-ratio:1/1">
+                        <div data-depth="6" style="position:absolute;inset:0">
+                            <div style="position:absolute;inset:0;background-image:radial-gradient(var(--line) 1.2px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 25%,transparent 68%);mask-image:radial-gradient(circle at 50% 50%,#000 25%,transparent 68%)"></div>
+                            <div style="position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,var(--acc-soft) 0%,transparent 70%)"></div>
+                            <div style="position:absolute;inset:4%;border-radius:50%;border:1px solid var(--line);animation:tf-spin 36s linear infinite"><span style="position:absolute;top:-5px;left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 6px var(--acc-soft)"></span><span style="position:absolute;bottom:14%;left:6%;width:6px;height:6px;border-radius:50%;background:var(--ink)"></span></div>
+                            <div style="position:absolute;inset:18%;border-radius:50%;border:1px dashed var(--line);animation:tf-spin-r 60s linear infinite"><span style="position:absolute;bottom:-4px;left:50%;margin-left:-4px;width:8px;height:8px;transform:rotate(45deg);background:var(--acc-ink)"></span></div>
+                        </div>
+                        <div data-depth="14" style="position:absolute;left:0;top:10%;width:70%">
+                            <div style="animation:tf-float 7s ease-in-out infinite">
+                                <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden">
+                                    <div style="display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)"><span style="width:8px;height:8px;border-radius:50%;background:var(--line)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--line)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--acc)"></span><span class="mono" style="margin-left:8px;flex:1;height:20px;border-radius:6px;background:var(--bg2);display:flex;align-items:center;padding:0 8px;gap:6px;font-size:10px;color:var(--faint)"><i class="ph ph-lock-simple"></i>ton-projet.fr<span style="width:1px;height:11px;background:var(--acc);animation:tf-caret 1s steps(1) infinite"></span></span></div>
+                                    <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+                                        <div style="display:flex;justify-content:space-between;align-items:center"><span style="width:44px;height:7px;border-radius:4px;background:var(--ink)"></span><span style="display:flex;gap:6px"><span style="width:22px;height:5px;border-radius:4px;background:var(--line)"></span><span style="width:22px;height:5px;border-radius:4px;background:var(--line)"></span><span style="width:22px;height:5px;border-radius:4px;background:var(--line)"></span></span></div>
+                                        <div style="height:82px;border-radius:9px;background:var(--acc-soft);padding:14px;display:flex;flex-direction:column;justify-content:center;gap:8px"><span style="display:block;width:62%;height:9px;border-radius:5px;background:var(--acc);transform-origin:left;animation:tf-bar 4.5s ease-in-out infinite"></span><span style="display:block;width:40%;height:7px;border-radius:5px;background:color-mix(in oklab,var(--acc) 35%,transparent)"></span><span style="display:block;width:54px;height:16px;border-radius:999px;border:1px solid var(--acc);margin-top:2px"></span></div>
+                                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><span style="height:44px;border-radius:8px;background:var(--bg2)"></span><span style="height:44px;border-radius:8px;background:var(--bg2)"></span><span style="height:44px;border-radius:8px;background:var(--bg2)"></span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div data-depth="22" style="position:absolute;left:10%;bottom:5%;width:56%">
+                            <div style="animation:tf-float 8s ease-in-out -3s infinite">
+                                <div data-ink="1" style="border:1px solid var(--line);border-radius:12px;box-shadow:0 30px 60px -24px rgba(12,13,20,.55);overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:clamp(9px,1.25vw,11.5px);line-height:1.75">
+                                    <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);color:var(--faint);font-size:10px"><i class="ph ph-code"></i>deploy.ts</div>
+                                    <div style="padding:10px 14px;display:flex;flex-direction:column;white-space:nowrap;overflow:hidden">
+                                        <span style="animation:tf-type .8s steps(24) 1.4s both"><span style="color:var(--code1)">const</span> projet = {</span>
+                                        <span style="padding-left:14px;animation:tf-type .8s steps(24) 2.1s both">idée: <span style="color:var(--code2)">"la tienne"</span>,</span>
+                                        <span style="padding-left:14px;animation:tf-type .8s steps(24) 2.8s both">stack: [<span style="color:var(--code2)">"Next.js"</span>],</span>
+                                        <span style="animation:tf-type .4s steps(4) 3.5s both">};</span>
+                                        <span style="animation:tf-type .9s steps(24) 3.9s both"><span style="color:var(--code1)">await</span> <span style="color:var(--acc-ink)">deploy</span>(projet);<span style="display:inline-block;width:6px;height:12px;margin-left:3px;vertical-align:-2px;background:var(--acc);animation:tf-caret 1s steps(1) infinite"></span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div data-depth="30" style="position:absolute;right:2%;top:24%;width:28%">
+                            <div style="animation:tf-float 6s ease-in-out -2.5s infinite">
+                                <div style="aspect-ratio:9/18.5;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:10px 9px;display:flex;flex-direction:column;gap:8px">
+                                    <span style="align-self:center;width:34%;height:5px;border-radius:4px;background:var(--line)"></span>
+                                    <div style="display:flex;align-items:center;gap:6px;margin-top:4px"><span style="width:20px;height:20px;border-radius:50%;background:var(--acc-soft);border:1px solid var(--acc)"></span><span style="flex:1;height:5px;border-radius:4px;background:var(--bg2)"></span></div>
+                                    <span style="height:58px;border-radius:12px;background:var(--acc-soft)"></span>
+                                    <span style="display:block;width:80%;height:5px;border-radius:4px;background:var(--bg2)"></span>
+                                    <span style="display:block;width:55%;height:5px;border-radius:4px;background:var(--bg2)"></span>
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><span style="height:30px;border-radius:8px;background:var(--bg2)"></span><span style="height:30px;border-radius:8px;background:var(--bg2)"></span></div>
+                                    <span style="margin-top:auto;height:24px;border-radius:999px;background:var(--acc)"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div data-depth="38" style="position:absolute;inset:0;pointer-events:none">
+                            <span class="mono" style="position:absolute;top:2%;right:12%;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);font-size:11.5px;color:var(--ink);animation:tf-float 5s ease-in-out -1s infinite"><i class="ph ph-atom" style="color:var(--acc-ink)"></i>React</span>
+                            <span class="mono" style="position:absolute;bottom:30%;right:0;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);font-size:11.5px;color:var(--ink);animation:tf-float 6.5s ease-in-out -3s infinite"><i class="ph ph-device-mobile" style="color:var(--acc-ink)"></i>React Native</span>
+                            <span class="mono" style="position:absolute;top:2%;left:4%;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);font-size:11.5px;color:var(--ink);animation:tf-float 5.5s ease-in-out -2s infinite"><i class="ph ph-hexagon" style="color:var(--acc-ink)"></i>Node.js</span>
+                            <span style="position:absolute;top:47%;left:30%;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 9px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:500;box-shadow:var(--shadow);animation:tf-toast 6s ease-in-out 4.6s infinite both"><span style="width:20px;height:20px;border-radius:50%;background:var(--ok);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px"><i class="ph-bold ph-check"></i></span>Mis en ligne</span>
+                        </div>
+                    </div>
                 </div>
             </div>
+            <div class="wrap" style="padding-bottom:28px;display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)"><span style="width:20px;height:32px;border:1px solid var(--line);border-radius:999px;display:flex;justify-content:center;padding-top:6px"><span style="width:3px;height:7px;border-radius:3px;background:var(--acc);animation:tf-scroll 1.6s ease-in infinite"></span></span>Défiler</div>
         </section>
 
-        <!-- ============================== MÉTHODE ============================== -->
-        <section id="methode" data-pose="center" data-pin-words
-            style="position:relative;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
-            <div id="manifesto" style="display:flex;flex-direction:column;gap:48px;max-width:1080px"></div>
-        </section>
-
-        <!-- ============================== SERVICES ============================== -->
-        <section id="services" data-pose="aside"
-            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
-            <span aria-hidden="true" data-scroll-x="0.35"
-                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Services</span>
-            <div style="max-width:1080px">
-                <p data-reveal
-                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
-                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>01 — Services</p>
-                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 12px">
-                    Ce que je peux faire pour toi</h2>
-                <p data-reveal style="color:var(--color-neutral-400);max-width:520px;margin:0 0 40px;font-size:16px">Chaque
-                    service est expliqué simplement. Les technos utilisées sont indiquées en dessous pour ceux que ça
-                    intéresse.</p>
-                <div id="services-list" style="display:flex;flex-direction:column"></div>
-            </div>
-        </section>
-
-        <!-- ============================== ESTIMATEUR ============================== -->
-        <section id="estimateur" data-pose="left"
-            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
-            <span aria-hidden="true" data-scroll-x="0.1"
-                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Devis</span>
-            <div style="max-width:1180px">
-                <p data-reveal
-                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
-                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>02 — Estimateur</p>
-                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 12px">
-                    Combien coûte ton projet ?</h2>
-                <p data-reveal style="color:var(--color-neutral-400);max-width:520px;margin:0 0 36px;font-size:16px">Assemble
-                    ton projet bloc par bloc. Le budget et le délai se mettent à jour à chaque choix.</p>
-                <div id="estimator-grid" data-reveal
-                    style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start">
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================== PROJETS ============================== -->
-        <section id="projets" data-hscroll data-pose="aside"
-            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
-            <span aria-hidden="true" data-scroll-x="0.3"
-                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Projets</span>
-            <div style="max-width:1080px">
-                <p data-reveal
-                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
-                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>03 — Projets</p>
-                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 36px">
-                    Projets réalisés</h2>
-                <div id="projects-track" data-htrack
-                    style="display:flex;flex-wrap:wrap;gap:clamp(16px,2.5vw,32px)"></div>
-                <div data-hbar aria-hidden="true"
-                    style="height:2px;margin-top:22px;background:var(--color-accent);box-shadow:0 0 14px var(--color-accent);transform-origin:0 50%;transform:scaleX(0)"></div>
-            </div>
-        </section>
-
-        <!-- ============================== À PROPOS ============================== -->
-        <section id="apropos" data-pose="about"
-            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px);min-height:90vh;display:flex;flex-direction:column;justify-content:center">
-            <span aria-hidden="true" data-scroll-x="0.3"
-                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Profil</span>
-            <div style="max-width:540px">
-                <p data-reveal
-                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
-                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>04 — À propos</p>
-                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 18px">
-                    Qui suis-je ?</h2>
-                <p data-scroll-text="read"
-                    style="font-size:17px;color:var(--color-neutral-200);margin:0 0 24px;text-wrap:pretty">Je suis Teko
-                    Fabrice, ma soif d'apprendre me pousse à explorer sans cesse de nouvelles technologies. Je ne code pas
-                    juste pour coder : je crée des solutions claires où l'expérience utilisateur est centrale.</p>
-                <h6 data-reveal style="color:var(--color-neutral-400);margin:0 0 10px">Passions &amp; loisirs</h6>
-                <div id="passions" data-reveal
-                    style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px"></div>
-                <h6 data-reveal style="color:var(--color-neutral-400);margin:0 0 14px">Formation</h6>
-                <div id="parcours" style="display:flex;flex-direction:column;gap:16px"></div>
-            </div>
-        </section>
-
-        <!-- ============================== MARQUEE ============================== -->
-        <div aria-hidden="true"
-            style="overflow:hidden;transform:rotate(-3deg) scale(1.06);padding:clamp(30px,6vh,70px) 0;display:flex;flex-direction:column;gap:8px;pointer-events:none;user-select:none">
-            <div id="marquee-a" data-scroll-x="-0.5"
-                style="display:flex;gap:.4em;white-space:nowrap;width:max-content;margin-left:-8vw;font-size:clamp(44px,8.5vw,128px);font-weight:500;letter-spacing:-.04em;line-height:1.05;will-change:transform"></div>
-            <div id="marquee-b" data-scroll-x="0.5"
-                style="display:flex;gap:.4em;white-space:nowrap;width:max-content;margin-left:-90vw;font-size:clamp(44px,8.5vw,128px);font-weight:500;letter-spacing:-.04em;line-height:1.05;will-change:transform"></div>
+        <!-- ============ MARQUEE ============ -->
+        <div style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:22px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)">
+            <div id="marquee" style="display:flex;width:max-content;animation:tf-marquee 40s linear infinite"></div>
         </div>
 
-        <!-- ============================== COMPÉTENCES ============================== -->
-        <section id="competences" data-pose="aside"
-            style="position:relative;overflow-x:clip;padding:clamp(72px,12vh,140px) clamp(20px,6vw,96px)">
-            <span aria-hidden="true" data-scroll-x="0.3"
-                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Stack</span>
-            <div style="max-width:1080px">
-                <p data-reveal
-                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0 0 14px">
-                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>05 — Compétences</p>
-                <h2 data-scroll-text="rise" style="font-size:clamp(30px,4.4vw,52px);letter-spacing:-.025em;margin:0 0 36px">
-                    Mes compétences &amp; technos</h2>
-                <div id="skills-list" style="display:flex;flex-direction:column;gap:18px"></div>
+        <!-- ============ ABOUT ============ -->
+        <section id="about" style="scroll-margin-top:68px;padding:clamp(80px,11vw,150px) 0">
+            <div class="wrap" style="display:flex;flex-wrap:wrap;gap:clamp(48px,7vw,100px);align-items:center">
+                <div data-reveal="0" style="flex:1 1 360px;max-width:500px;width:100%;display:flex;flex-direction:column;gap:20px">
+                    <div style="position:relative;width:100%;aspect-ratio:1/1;container-type:inline-size">
+                        <div style="position:absolute;inset:0;background-image:radial-gradient(var(--line) 1.2px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 70%)"></div>
+                        <div style="position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,var(--acc-soft) 0%,transparent 70%)"></div>
+                        <div style="position:absolute;inset:18%;border-radius:50%;border:1px dashed var(--line);animation:tf-spin-r 50s linear infinite"><span style="position:absolute;top:50%;right:-4px;width:8px;height:8px;margin-top:-4px;transform:rotate(45deg);background:var(--acc-ink)"></span></div>
+                        <div style="position:absolute;inset:6%;border-radius:50%;border:1px solid var(--line);animation:tf-spin 44s linear infinite">
+                            <span style="position:absolute;left:50%;top:0;transform:translate(-50%,-50%)"><span title="Dev Jeux Vidéo (Unity, C#)" style="width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--acc-ink);animation:tf-spin-r 44s linear infinite"><i class="ph ph-game-controller"></i></span></span>
+                            <span style="position:absolute;left:93.3%;top:75%;transform:translate(-50%,-50%)"><span title="Astronomie & Aérospatiale" style="width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--acc-ink);animation:tf-spin-r 44s linear infinite"><i class="ph ph-planet"></i></span></span>
+                            <span style="position:absolute;left:6.7%;top:75%;transform:translate(-50%,-50%)"><span title="Intelligence Artificielle" style="width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--acc-ink);animation:tf-spin-r 44s linear infinite"><i class="ph ph-brain"></i></span></span>
+                        </div>
+                        <div style="position:absolute;left:50%;top:50%;width:max-content;transform:translate(-50%,-50%);z-index:2">
+                            <div style="animation:tf-float 7s ease-in-out infinite">
+                                <div data-ink="1" style="border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 60px -24px rgba(12,13,20,.55);overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:clamp(10px,2.4cqw,12px);line-height:1.65">
+                                    <div style="display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line)"><span style="width:8px;height:8px;border-radius:50%;background:var(--line)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--line)"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--acc)"></span><span style="margin-left:6px;font-size:10px;color:var(--faint)">~/teko</span></div>
+                                    <div style="padding:12px 14px;display:flex;flex-direction:column;white-space:nowrap;overflow:hidden">
+                                        <span><span style="color:var(--acc-ink)">$</span> whoami</span>
+                                        <span style="color:var(--ink);font-weight:500">Teko Fabrice Folly</span>
+                                        <span style="margin-top:6px"><span style="color:var(--acc-ink)">$</span> cat profil.json</span>
+                                        <span>{</span>
+                                        <span style="padding-left:14px">métier: <span style="color:var(--code2)">"dev full-stack"</span>,</span>
+                                        <span style="padding-left:14px">cible: [<span style="color:var(--code2)">"web"</span>, <span style="color:var(--code2)">"mobile"</span>],</span>
+                                        <span style="padding-left:14px">titres: <span style="color:var(--code1)">RNCP 5 &amp; 6</span></span>
+                                        <span>}<span style="display:inline-block;width:6px;height:12px;margin-left:4px;vertical-align:-2px;background:var(--acc);animation:tf-caret 1s steps(1) infinite"></span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
+                        <span class="chip" style="font-size:13.5px"><i class="ph ph-game-controller" style="color:var(--acc-ink);font-size:16px"></i>Dev Jeux Vidéo (Unity, C#)</span>
+                        <span class="chip" style="font-size:13.5px"><i class="ph ph-planet" style="color:var(--acc-ink);font-size:16px"></i>Astronomie &amp; Aérospatiale</span>
+                        <span class="chip" style="font-size:13.5px"><i class="ph ph-brain" style="color:var(--acc-ink);font-size:16px"></i>Intelligence Artificielle</span>
+                    </div>
+                </div>
+                <div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:32px">
+                    <div data-reveal="0"><div class="eyebrow"><b>01</b><span class="ln"></span><span>Profil</span></div><h2 class="h2">Qui suis-je ?</h2></div>
+                    <p data-reveal="80" style="margin:0;font-size:clamp(18px,1.7vw,22px);line-height:1.55;color:var(--ink);text-wrap:pretty;max-width:600px;letter-spacing:-.01em">Je suis Teko Fabrice, ma soif d'apprendre me pousse à explorer sans cesse de nouvelles technologies. <span style="color:var(--muted)">Je ne code pas juste pour coder : je crée des solutions claires où l'expérience utilisateur est centrale.</span></p>
+                    <div data-reveal="200" style="display:flex;flex-direction:column;gap:12px">
+                        <div class="mono" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Formation</div>
+                        <div id="parcours" style="display:flex;flex-direction:column;border-left:1px solid var(--line);margin-left:5px"></div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- ============================== CONTACT ============================== -->
-        <footer id="contact" data-pose="center"
-            style="position:relative;overflow-x:clip;padding:clamp(90px,16vh,180px) clamp(20px,6vw,96px) 48px;min-height:80vh;display:flex;flex-direction:column;justify-content:center">
-            <span aria-hidden="true" data-scroll-x="0.3"
-                style="position:absolute;z-index:-1;top:clamp(20px,5vh,60px);left:18%;white-space:nowrap;pointer-events:none;user-select:none;font-size:clamp(120px,27vw,430px);font-weight:500;letter-spacing:-.06em;line-height:.85;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--color-neutral-600) 55%,transparent);will-change:transform">Hello</span>
-            <div style="max-width:760px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
-                <p data-reveal
-                    style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);margin:0">
-                    <span style="width:28px;height:2px;background:var(--color-accent)"></span>06 — Contact</p>
-                <h2 data-scroll-text="rise"
-                    style="font-size:clamp(38px,6.4vw,84px);letter-spacing:-.035em;line-height:1.02;margin:0">Prêt à lancer
-                    <span
-                        style="color:var(--color-accent);text-shadow:0 0 42px color-mix(in srgb,var(--color-accent) 45%,transparent)">un
-                        projet ?</span></h2>
-                <div data-reveal style="display:flex;flex-wrap:wrap;gap:12px">
-                    <a href="mailto:tekofabricefolly@gmail.com" class="btn btn-primary"
-                        style="padding:13px 22px;font-size:15px;word-break:break-all"><i class="ph ph-envelope-simple"></i>
-                        tekofabricefolly@gmail.com</a>
-                    <a href="tel:+33745178805" class="btn btn-secondary" style="padding:13px 22px;font-size:15px"><i
-                            class="ph ph-phone"></i> +33 7 45 17 88 05</a>
+        <!-- ============ SERVICES ============ -->
+        <section id="services" style="scroll-margin-top:68px;padding:0 0 clamp(80px,11vw,150px)">
+            <div class="wrap">
+                <div data-reveal="0" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:48px">
+                    <div style="max-width:640px"><div class="eyebrow"><b>02</b><span class="ln"></span><span>Services</span></div><h2 class="h2">Ce que je peux faire pour toi</h2></div>
+                    <p style="margin:0;max-width:360px;font-size:15px;line-height:1.6;color:var(--muted)">Chaque service est expliqué simplement. Les technos utilisées sont indiquées en dessous pour ceux que ça intéresse.</p>
                 </div>
-                <div data-reveal style="display:flex;gap:18px;font-size:14px;margin-top:8px">
-                    <a href="https://github.com/Teko13" target="_blank" rel="noopener noreferrer" class="social-link"
-                        style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--color-neutral-300)"><i
-                            class="ph ph-github-logo"></i> GitHub</a>
-                    <a href="https://www.linkedin.com/in/teko-fabrice-folly-708a28233" target="_blank"
-                        rel="noopener noreferrer" class="social-link"
-                        style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--color-neutral-300)"><i
-                            class="ph ph-linkedin-logo"></i> LinkedIn</a>
-                </div>
-                <p style="font-size:12px;color:var(--color-neutral-500);margin:40px 0 0">@teko-fabrice</p>
+                <div id="services-body"></div>
             </div>
-        </footer>
+        </section>
 
-    </div>
+        <!-- ============ BUDGET / ESTIMATEUR ============ -->
+        <section id="budget" data-ink="1" style="scroll-margin-top:68px;padding:clamp(80px,10vw,140px) 0;background:var(--bg)">
+            <div class="wrap">
+                <div data-reveal="0" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px">
+                    <div style="max-width:640px"><div class="eyebrow"><b>03</b><span class="ln"></span><span>Estimateur</span></div><h2 class="h2">Combien coûte ton projet ?</h2></div>
+                    <p style="margin:0;max-width:360px;font-size:15px;line-height:1.6;color:var(--muted)">Assemble ton projet bloc par bloc. Le budget et le délai se mettent à jour à chaque choix.</p>
+                </div>
+                <div id="est-root" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"></div>
+            </div>
+        </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
-    <script src="vfx.js?v=3.0"></script>
-    <script src="app.js?v=3.1"></script>
+        <!-- ============ WORK / PROJETS ============ -->
+        <section id="work" style="scroll-margin-top:68px;padding:clamp(80px,11vw,150px) 0">
+            <div class="wrap">
+                <div data-reveal="0" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:44px">
+                    <div><div class="eyebrow"><b>04</b><span class="ln"></span><span>Projets</span></div><h2 class="h2">Projets réalisés</h2></div>
+                    <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)"><i class="ph ph-play-circle" style="color:var(--acc-ink);font-size:17px"></i>Survole pour voir la démo</span>
+                </div>
+                <div id="work-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:clamp(20px,3vw,36px) 24px"></div>
+            </div>
+        </section>
+
+        <!-- ============ SKILLS ============ -->
+        <section id="skills" style="scroll-margin-top:68px;padding:0 0 clamp(80px,11vw,150px)">
+            <div class="wrap">
+                <div data-reveal="0" style="margin-bottom:48px"><div class="eyebrow"><b>05</b><span class="ln"></span><span>Compétences</span></div><h2 class="h2">Mes compétences &amp; technos</h2></div>
+                <div id="skills-body"></div>
+            </div>
+        </section>
+
+        <!-- ============ CONTACT ============ -->
+        <section id="contact" data-ink="1" style="scroll-margin-top:68px;padding:clamp(80px,10vw,140px) 0;background:var(--bg);position:relative;overflow:hidden">
+            <div style="position:absolute;right:-180px;top:-180px;width:520px;height:520px;border-radius:50%;border:1px solid var(--line);pointer-events:none"></div>
+            <div style="position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;border:1px dashed var(--line);pointer-events:none;animation:tf-spin 80s linear infinite"><span style="position:absolute;bottom:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--acc)"></span></div>
+            <div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,80px)">
+                <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:32px">
+                    <div data-reveal="0"><div class="eyebrow"><b>06</b><span class="ln"></span><span>Contact</span></div><h2 style="margin:18px 0 0;font-size:clamp(40px,6vw,76px);font-weight:500;letter-spacing:-.045em;line-height:1;text-wrap:balance">Prêt à lancer <span style="color:var(--acc-ink)">un projet ?</span></h2></div>
+                    <div data-reveal="80" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px">
+                        <a href="mailto:tekofabricefolly@gmail.com" style="font-size:clamp(19px,2.4vw,30px);font-weight:500;letter-spacing:-.025em;color:var(--ink);border-bottom:1px solid var(--acc);padding-bottom:4px;word-break:break-all">tekofabricefolly@gmail.com</a>
+                        <button id="copy-btn" aria-label="Copier l'email" style="cursor:pointer;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--muted);transition:color .3s"><i class="ph ph-copy"></i><span>Copier</span></button>
+                    </div>
+                    <div data-reveal="160" style="display:flex;flex-direction:column">
+                        <a href="tel:+33745178805" style="display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);color:var(--ink)"><i class="ph ph-phone" style="font-size:20px;color:var(--acc-ink)"></i><span style="flex:1;font-size:16px">+33 7 45 17 88 05</span><i class="ph ph-arrow-up-right" style="color:var(--faint)"></i></a>
+                        <a href="https://github.com/Teko13" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);color:var(--ink)"><i class="ph ph-github-logo" style="font-size:20px;color:var(--acc-ink)"></i><span style="flex:1;font-size:16px">GitHub</span><span class="mono" style="font-size:12px;color:var(--faint)">Teko13</span><i class="ph ph-arrow-up-right" style="color:var(--faint)"></i></a>
+                        <a href="https://www.linkedin.com/in/teko-fabrice-folly-708a28233" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:16px;padding:18px 0;color:var(--ink)"><i class="ph ph-linkedin-logo" style="font-size:20px;color:var(--acc-ink)"></i><span style="flex:1;font-size:16px">LinkedIn</span><span class="mono" style="font-size:12px;color:var(--faint)">Teko Fabrice Folly</span><i class="ph ph-arrow-up-right" style="color:var(--faint)"></i></a>
+                    </div>
+                </div>
+                <div data-reveal="120" style="flex:1 1 400px;min-width:0">
+                    <div id="contact-card" style="padding:clamp(22px,3vw,32px);border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer data-ink="1" style="border-top:1px solid var(--line);background:var(--bg)">
+        <div class="wrap" style="padding:28px clamp(20px,5vw,48px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;font-size:13px;color:var(--faint)">
+            <a href="https://teko-fabrice.vercel.app/" class="mono" style="color:var(--faint)">teko-fabrice.vercel.app</a>
+            <img src="favicon-light.svg?v=1" alt="Teko" width="34" height="34" style="display:block;width:34px;height:34px;border-radius:8px">
+            <a href="#hero" style="display:flex;align-items:center;gap:8px;color:var(--muted)">Haut de page<i class="ph ph-arrow-up"></i></a>
+        </div>
+    </footer>
+
+    <div id="modal-root"></div>
+
+    <script src="app.js?v=4.8"></script>
 </body>
 
 </html>
