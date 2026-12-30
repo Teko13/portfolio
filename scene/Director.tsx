@@ -74,7 +74,8 @@ export function Director({ content }: { content: SiteContent }) {
     const d = useDrawing.getState(), s = state, r = rig('hero'), away = story.u > 0.03 * story.vh;
     if (d.mode === 'idle' && !d.mine) {
       if (d.strokes !== s.heroStrokes) s.idle = 0;
-      s.idle += dt; const c = reduced ? 3 : s.idle < 3 ? -1 : (s.idle - 3) % 10.2;
+      // On laisse le temps de prendre le crayon ; sur mobile, où l'on ne dessine pas, l'ampoule commence tout de suite.
+      const wait = mobile ? 0.4 : 3; s.idle += dt; const c = reduced ? 3 : s.idle < wait ? -1 : (s.idle - wait) % 10.2;
       const want = away ? 1 : c < 0 ? 0 : c < 2.8 ? smooth(c / 2.8) * 0.4 + (c / 2.8) * 0.6 : c < 7.6 ? 1 : 1 - smoother((c - 7.6) / 1.5);
       s.reveal = away ? damp(s.reveal, 1, 5, dt) : reduced ? 1 : want; s.lift = damp(s.lift, away || (c > 3 && c < 7) ? 1 : 0, 3.2, dt);
     } else { s.reveal = 1; s.lift = d.mode === 'drawing' ? damp(s.lift, 0, 16, dt) : damp(s.lift, 1, reduced ? 60 : 3.4, dt); }

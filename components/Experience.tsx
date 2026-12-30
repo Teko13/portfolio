@@ -8,7 +8,7 @@ import type { SiteContent } from '@/config/content';
 import { frames } from '@/scene/lib/clock';
 import { cues, anchors, input, launch, setStations, sheet, step, story, toneOf } from '@/scene/lib/runtime';
 import { buildStations, type Box, type Marks } from '@/scene/lib/story';
-import { nav, goTo, goToY } from '@/lib/navigate';
+import { nav, goTo, goToY, TOUCH } from '@/lib/navigate';
 import { useDrawing } from '@/store/useDrawing';
 import { useEstimate } from '@/store/useEstimate';
 import { useStory } from '@/store/useStory';
@@ -24,7 +24,7 @@ export default function Experience({ content }: { content: SiteContent }) {
     gsap.registerPlugin(ScrollTrigger); const root = document.documentElement, set = useStory.getState().set;
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)');
     let panels: { el: HTMLElement; a: number; b: number; on: boolean | null }[] = [], width = innerWidth, height = innerHeight, bg = '', tone = '', pinned = false, band = false, marks: Marks | null = null, words: { el: HTMLElement; x: number; y: number; left: number; top: number; reach: number; t: string }[] = [], worded = false; const labels = new Map<string, HTMLElement>();
-    root.classList.add('is-live'); useDrawing.getState().restore(); useEstimate.getState().restore();
+    root.classList.add('is-live'); if (!matchMedia(TOUCH).matches) useDrawing.getState().restore(); useEstimate.getState().restore();
 
     const box = (el: Element): Box => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; };
     const measure = () => {

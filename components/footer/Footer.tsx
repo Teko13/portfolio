@@ -8,7 +8,7 @@ import { useDrawing } from '@/store/useDrawing';
 import { useStory } from '@/store/useStory';
 
 export default function Footer({ content, year }: { content: SiteContent; year: number }) {
-  const webgl = useStory((s) => s.webgl), drop = useRef<HTMLDivElement>(null), [state, setState] = useState(''), busy = useRef(false);
+  const webgl = useStory((s) => s.webgl), mine = useDrawing((s) => s.mine), drop = useRef<HTMLDivElement>(null), [state, setState] = useState(''), busy = useRef(false);
   const restart = async (e: React.MouseEvent) => {
     if (busy.current) return; busy.current = true; const back = () => { useDrawing.getState().reset(); goToY(0, undefined, true); history.replaceState(null, '', location.pathname + location.search); document.getElementById('hero')?.focus({ preventScroll: true }); };
     const el = drop.current!, r = (e.currentTarget as HTMLElement).getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -31,7 +31,7 @@ export default function Footer({ content, year }: { content: SiteContent; year: 
         {webgl === false ? <div data-panel="0.38,99"><LineFigure shape="signature" content={content} className="line-figure sig-figure" /><button type="button" className="btn back" onClick={restart}>Retour au début</button></div> : <button type="button" className="dot" data-anchor="dot" onClick={restart}><span>Retour au début</span></button>}
         <div className="orbit-foot" data-panel="0.42,99">
           <p>Conçu, dessiné et développé par Teko Fabrice Folly. {year}</p>
-          <div className="row"><button type="button" className="btn btn-small" onClick={keep}>Garder mon dessin</button><a className="link" href="/confidentialite">Confidentialité</a><span aria-live="polite">{state}</span></div>
+          <div className="row"><button type="button" className="btn btn-small" onClick={keep}>{mine ? 'Garder mon dessin' : 'Garder un souvenir'}</button><a className="link" href="/confidentialite">Confidentialité</a><span aria-live="polite">{state}</span></div>
         </div>
       </div>
       <div ref={drop} className="ink-drop" aria-hidden="true" />

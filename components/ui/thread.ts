@@ -1,13 +1,12 @@
 import { launch, story } from '@/scene/lib/runtime';
 import { clamp, damp, lerp, smooth, type V2 } from '@/scene/lib/strokes';
 import { nav } from '@/lib/navigate';
-import { normalize, type Sketch } from '@/scene/shapes/sketch';
-import { live, useDrawing } from '@/store/useDrawing';
 import { useStory } from '@/store/useStory';
+import { LOGO_FRAME, LOGO_INK, LOGO_LETTERS } from './logo';
 
 /**
  * Le fil du menu : le voyage de la ligne, en miniature.
- * Il part du dessin du visiteur, passe sous chaque étape dans l'ordre de la page et
+ * Il part du logo, passe sous chaque étape dans l'ordre de la page et
  * entoure celle où l'on se trouve. La bille avance avec le défilement. Le fil est tendu :
  * il vibre quand on défile et quand on le touche.
  * Dessiné en 2D, hors de React, et seulement quand quelque chose bouge.
@@ -17,7 +16,7 @@ interface Stop { id: string; x: number; cy: number; rx: number; /** Demi-hauteur
 
 /**
  * Où en est la bille. Chaque étape i occupe deux unités : [2i, 2i+1] le tour du mot,
- * [2i+1, 2i+2] le trajet vers la suivante. De -1 à 0 : le départ, depuis le dessin.
+ * [2i+1, 2i+2] le trajet vers la suivante. De -1 à 0 : le départ, depuis le logo.
  */
 export function progress(y: number, starts: number[], end: number): number {
   const n = starts.length; if (y <= starts[0]) return -1 + clamp(y / Math.max(1, starts[0]));
@@ -25,13 +24,13 @@ export function progress(y: number, starts: number[], end: number): number {
   return 2 * n;
 }
 
-const NODES = 96, STEP = 1 / 120, DAY = { ink: '14,27,61', act: '#5546C0' }, NIGHT = { ink: '243,244,252', act: '#B4A8F2' };
+const NODES = 96, STEP = 1 / 120, DAY = { ink: '14,27,61', act: '#5546C0', frame: LOGO_INK, letters: '#FFFFFF' }, NIGHT = { ink: '243,244,252', act: '#B4A8F2', frame: '#FFFFFF', letters: LOGO_INK };
 const bow = (v: number, n: number) => Math.sign(v) * Math.abs(v) ** (2 / n);
 
 export function createThread(canvas: HTMLCanvasElement, header: HTMLElement) {
   const ctx = canvas.getContext('2d'); if (!ctx) return null;
-  const h = new Float32Array(NODES), v = new Float32Array(NODES);
-  let stops: Stop[] = [], W = 0, H = 0, dpr = 1, home = { x: 0, y: 0, size: 32 }, x0 = 0, x1 = 0, flatY = 0, u = -1, acc = 0, lastY = 0, hot = '', mine: Sketch | null = null, version = -1, reveal = 0, drawn = '', stamp = 0, open = false, pointer: V2 | null = null, awake = false;
+  const frame = new Path2D(LOGO_FRAME), letters = new Path2D(LOGO_LETTERS), h = new Float32Array(NODES), v = new Float32Array(NODES);
+  let stops: Stop[] = [], W = 0, H = 0, dpr = 1, home = { x: 0, y: 0, size: 32 }, x0 = 0, x1 = 0, flatY = 0, u = -1, acc = 0, lastY = 0, hot = '', drawn = '', stamp = 0, open = false, pointer: V2 | null = null, awake = false;
 
   let dirty = true;
   const measure = () => {
@@ -39,12 +38,12 @@ export function createThread(canvas: HTMLCanvasElement, header: HTMLElement) {
     const box = header.getBoundingClientRect(), mark = header.querySelector('.brand i')!.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = box.width; H = canvas.offsetHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); home = { x: mark.left + mark.width / 2, y: mark.top + mark.height / 2, size: mark.width };
     const old = new Map(stops.map((s) => [s.id, s])), at = (id: string) => [...header.querySelectorAll<HTMLElement>(`[data-stop='${id}']`)].map((e) => ({ e, r: e.getBoundingClientRect() })).find((q) => q.r.width > 0), cta = at('budget'), small = matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)').matches;
-    flatY = home.y + (small ? 27 : 20); x0 = home.x + home.size / 2 + 4; x1 = W - parseFloat(getComputedStyle(header).paddingRight);
+    flatY = home.y + (small ? 27 : 20); x0 = home.x; x1 = W - parseFloat(getComputedStyle(header).paddingRight);
     stops = STOPS.map((id, i): Stop => {
       const q = at(id), was = old.get(id), keep = { s: was?.s ?? 0, e: was?.e ?? 0 };
       if (q && (id === 'budget' || !small)) { const button = id === 'budget'; return { id, x: q.r.left + q.r.width / 2, cy: q.r.top + q.r.height / 2, rx: q.r.width / 2 + (button ? 6 : 1), top: button ? q.r.height / 2 + 6 : 20, n: button ? 5 : 2.5, loop: true, dip: button && !small ? q.r.height / 2 + 6 - 20 : 0, ...keep }; }
       // Petit écran : les mots sont dans le menu, il reste leurs nœuds sur le fil.
-      const left = x0 + 26, right = (cta?.r.left ?? W) - 16; return { id, x: id === 'contact' ? x1 - 24 : lerp(left, right, i / 3.4), cy: home.y, rx: 0, top: 0, n: 2, loop: false, dip: 0, s: 0, e: 0 };
+      const left = x0 + home.size / 2 + 28, right = (cta?.r.left ?? W) - 16; return { id, x: id === 'contact' ? x1 - 24 : lerp(left, right, i / 3.4), cy: home.y, rx: 0, top: 0, n: 2, loop: false, dip: 0, s: 0, e: 0 };
     });
     stamp++;
   };
@@ -72,13 +71,10 @@ export function createThread(canvas: HTMLCanvasElement, header: HTMLElement) {
   const arc = (s: Stop, a: number, b: number): V2[] => Array.from({ length: 65 }, (_, i) => round(s, lerp(a, b, i / 64)));
 
   const paint = (night: boolean) => {
-    const c = night ? NIGHT : DAY, ink = (a: number) => `rgba(${c.ink},${a})`, k = mine ?? useDrawing.getState().sketch, tip = bead(), i = Math.floor(u / 2);
+    const c = night ? NIGHT : DAY, ink = (a: number) => `rgba(${c.ink},${a})`, tip = bead(), i = Math.floor(u / 2);
     ctx.lineCap = ctx.lineJoin = 'round';
-    // Le dessin du visiteur, d'où part le fil.
-    let len = 0; for (const s of k.strokes) for (let j = 1; j < s.length; j++) len += Math.hypot(s[j][0] - s[j - 1][0], s[j][1] - s[j - 1][1]);
-    let left = len * smooth(reveal), last: V2 | null = null; ctx.strokeStyle = ink(1); ctx.lineWidth = 1.9 * Math.min(1, Math.sqrt(9 / Math.max(9, len)));
-    for (const s of k.strokes) { const pts: V2[] = []; for (let j = 0; j < s.length && left > 0; j++) { if (j) left -= Math.hypot(s[j][0] - s[j - 1][0], s[j][1] - s[j - 1][1]); pts.push([home.x + s[j][0] * home.size, home.y - s[j][1] * home.size]); } if (pts.length) { line(pts); last = pts[pts.length - 1]; } }
-    if (last && reveal >= 1) { ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.quadraticCurveTo(last[0], yAt(x0), x0, yAt(x0)); ctx.stroke(); }
+    // Le logo, posé sur le fil. Sur petit écran le fil passe plus bas : une attache le relie au cadre.
+    const foot = home.y + home.size * 0.47, y0 = yAt(x0); if (y0 - foot > 3) { ctx.lineWidth = 2; ctx.strokeStyle = ink(1); line([[x0, foot], [x0, y0]]); }
     // Le chemin entier, léger, puis la part déjà parcourue.
     ctx.lineWidth = 1.25; ctx.strokeStyle = ink(0.32); line(flat(x0, x1));
     ctx.strokeStyle = ink(0.42); for (const s of stops) if (s.e > s.s) line(arc(s, s.s, s.e));
@@ -89,11 +85,12 @@ export function createThread(canvas: HTMLCanvasElement, header: HTMLElement) {
     // La pointe, indigo comme celle de la grande ligne.
     let back = 0; const tail: V2[] = [tip]; for (let j = path.length - 1; j > 0 && back < 34; j--) { back += Math.hypot(path[j][0] - path[j - 1][0], path[j][1] - path[j - 1][1]); tail.push(path[j - 1]); }
     ctx.strokeStyle = c.act; ctx.lineWidth = 2.4; line(tail); ctx.beginPath(); ctx.arc(tip[0], tip[1], 4.6, 0, 7); ctx.fillStyle = c.act; ctx.fill();
+    ctx.save(); ctx.translate(home.x - home.size / 2, home.y - home.size / 2); ctx.scale(home.size / 100, home.size / 100); ctx.fillStyle = c.frame; ctx.fill(frame); ctx.fillStyle = c.letters; ctx.fill(letters, 'evenodd'); ctx.restore();
   };
 
   const tick = (_: number, ms: number) => {
     const P = nav.positions; if (P.head == null || launch.t >= 0) return; if (dirty) measure();
-    const dt = Math.min(0.05, ms / 1000), still = story.reduced, y = story.rawScroll, pad = 0.4 * story.vh, d = useDrawing.getState(), now = useStory.getState().section, orbit = P.contact + (P.orbit - P.contact) * 0.55;
+    const dt = Math.min(0.05, ms / 1000), still = story.reduced, y = story.rawScroll, pad = 0.4 * story.vh, now = useStory.getState().section, orbit = P.contact + (P.orbit - P.contact) * 0.55;
     const goal = progress(y, [P.services - pad, P.head, P.about - pad, P.skills - pad, P.budget - pad, P.contact - pad], orbit); u = still || Math.abs(goal - u) < 0.0008 ? goal : damp(u, goal, 9, dt);
     // Les boucles : elles se ferment autour du mot actif ou survolé, puis se défont sans jamais couper le fil.
     let moving = false; for (const s of stops) {
@@ -101,10 +98,6 @@ export function createThread(canvas: HTMLCanvasElement, header: HTMLElement) {
       if (on) { if (s.s > 0) { s.s = Math.min(1, s.s + r); if (s.s >= 1) s.s = s.e = 0; moving = true; } else if (s.e < 1) { s.e = Math.min(1, s.e + r); moving = true; } }
       else if (s.e >= 1) { s.s = Math.min(1, s.s + r); if (s.s >= 1) s.s = s.e = 0; moving = true; } else if (s.e > 0) { s.e = Math.max(0, s.e - r * 1.4); moving = true; }
     }
-    // Le dessin : en direct pendant le geste, retracé quand il change.
-    if (live.stroke) { mine = normalize([...d.strokes, live.stroke]); reveal = 1; moving = true; }
-    else if (d.version !== version) { reveal = mine ? 1 : 0; mine = null; version = d.version; moving = true; }
-    if (reveal < 1) { reveal = still ? 1 : Math.min(1, reveal + dt / 0.9); moving = true; }
     // La corde.
     if (!still) {
       const push = clamp((y - lastY) * 1.5, -110, 110), at = Math.round(node(bead()[0])); if (Math.abs(push) > 2) { for (let j = -2; j <= 2; j++) if (v[at + j] !== undefined) v[at + j] += push * (1 - Math.abs(j) / 3) * 0.5; awake = true; }

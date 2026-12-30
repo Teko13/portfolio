@@ -6,6 +6,7 @@ import { estimate, hasAnyChoice, priceText } from '@/lib/estimate';
 import { useEstimate } from '@/store/useEstimate';
 import { useStory } from '@/store/useStory';
 import { LineFigure } from './Stage';
+import { LOGO_FRAME, LOGO_INK, LOGO_LETTERS } from './logo';
 import { createThread } from './thread';
 
 const LINKS = [['services', 'Services'], ['work', 'Projets'], ['about', 'Profil'], ['skills', 'Compétences'], ['contact', 'Contact']] as const;
@@ -13,7 +14,7 @@ const LINKS = [['services', 'Services'], ['work', 'Projets'], ['about', 'Profil'
 const ORDER = ['hero', 'services', 'work', 'about', 'skills', 'budget', 'contact', 'orbit'];
 
 /**
- * Le menu est le voyage en miniature : le dessin du visiteur, puis un fil qui passe par
+ * Le menu est le voyage en miniature : le logo, puis un fil qui passe par
  * chaque étape (thread.ts). Sur mobile, le même fil serpente dans un menu plein écran.
  */
 export default function Nav({ content }: { content: SiteContent }) {
@@ -23,7 +24,7 @@ export default function Nav({ content }: { content: SiteContent }) {
   useEffect(() => {
     const el = root.current!; let stop = () => {};
     const begin = () => {
-      const t = createThread(canvas.current!, el); if (!t) return; thread.current = t; t.menu(el.dataset.open === '1'); const off = new AbortController(), on = { signal: off.signal, passive: true };
+      const t = createThread(canvas.current!, el); if (!t) return; thread.current = t; el.dataset.thread = ''; t.menu(el.dataset.open === '1'); const off = new AbortController(), on = { signal: off.signal, passive: true };
       const ro = new ResizeObserver(t.resize); [el, ...el.querySelectorAll('[data-stop], .burger')].forEach((x) => ro.observe(x)); document.fonts?.ready.then(t.resize); gsap.ticker.add(t.tick);
       const id = (e: Event) => (e.target as Element).closest?.<HTMLElement>('[data-stop]')?.dataset.stop ?? '', out = () => t.hover('');
       el.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') t.hover(id(e)); }, on); el.addEventListener('pointerleave', out, on); el.addEventListener('focusout', out, on);
@@ -47,7 +48,7 @@ export default function Nav({ content }: { content: SiteContent }) {
   const shut = () => setOpen(false);
   return (
     <header ref={root} className="nav" data-open={open ? '1' : '0'}>
-      <a href="#hero" className="brand" onClick={shut}><i aria-hidden="true" />Teko Fabrice</a>
+      <a href="#hero" className="brand" onClick={shut}><i aria-hidden="true"><svg viewBox="0 0 100 100"><path d={LOGO_FRAME} fill={LOGO_INK} /><path d={LOGO_LETTERS} fill="#fff" fillRule="evenodd" /></svg></i>Teko Fabrice</a>
       <nav id="menu" aria-label="Navigation principale">
         <Way open={open} section={section} content={content} />
         {LINKS.map(([id, label], i) => [

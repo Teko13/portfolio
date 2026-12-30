@@ -2,8 +2,10 @@
 import type { SiteContent } from '@/config/content';
 import { Stage } from '@/components/ui/Stage';
 import { cues, spin } from '@/scene/lib/runtime';
+import { useDrawing } from '@/store/useDrawing';
 
 export default function About({ content }: { content: SiteContent }) {
+  const mine = useDrawing((s) => s.mine);
   return (
     <section id="about" data-mark="about" className="about" tabIndex={-1} aria-labelledby="t-about">
       <div className="sticky-panel two">
@@ -17,7 +19,7 @@ export default function About({ content }: { content: SiteContent }) {
             <ul className="passions">
               <li><h4>Développement de jeux vidéo</h4><p>Unity, C#</p><button type="button" className="tool only-3d" onClick={() => { cues.jump++; }}>Appuyer sur un bouton</button></li>
               <li><h4>Astronomie et aérospatiale</h4><p>Des planètes aux fusées</p><button type="button" className="tool only-3d" onClick={() => { cues.tilt++; spin.vy = 1.6; }}>Incliner la planète</button></li>
-              <li><h4>Intelligence artificielle</h4><p>Ce petit réseau apprend à refaire ton dessin</p></li>
+              <li><h4>Intelligence artificielle</h4><p>Ce petit réseau apprend à refaire {mine ? 'ton dessin' : 'l’ampoule'}</p></li>
             </ul>
           </div>
           <div data-panel="1.44,2.2">

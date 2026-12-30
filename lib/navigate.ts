@@ -24,4 +24,6 @@ export function goTo(id: string) {
   if (location.hash !== `#${id}`) history.replaceState(null, '', id === 'hero' ? location.pathname + location.search : `#${id}`);
 }
 export function goToStation(id: string, focus?: string) { const s = story.stations.find((x) => x.id === id); if (s) goToY(settlePoint(s), focus); return !!s; }
+/** Au doigt, la feuille de l'accueil ne se dessine pas : un geste y fait toujours défiler la page. Même condition dans globals.css. */
+export const TOUCH = '(max-width: 900px), (max-aspect-ratio: 1/1), (hover: none) and (pointer: coarse)';
 export const isMobile = () => useStory.getState().mobile;

@@ -4,7 +4,7 @@ import { input, launch } from '@/scene/lib/runtime';
 import type { V2 } from '@/scene/lib/strokes';
 import { live, useDrawing } from '@/store/useDrawing';
 import { useStory } from '@/store/useStory';
-import { goTo, goToY } from '@/lib/navigate';
+import { goTo, goToY, TOUCH } from '@/lib/navigate';
 import { story } from '@/scene/lib/runtime';
 
 const toPath = (s: V2[]) => (s.length === 1 ? `M${s[0][0]} ${-s[0][1]}h.002` : `M${s.map(([x, y]) => `${x.toFixed(4)} ${(-y).toFixed(4)}`).join('L')}`);
@@ -26,8 +26,9 @@ export default function Hero({ available }: { available: boolean }) {
 }
 
 function Sheet() {
-  const ref = useRef<HTMLDivElement>(null), path = useRef<SVGPathElement>(null), { strokes, mode, tool, mine, label } = useDrawing(), ready = useStory((s) => s.sceneReady), [box, setBox] = useState({ w: 1, h: 1 }), [said, setSaid] = useState('');
+  const ref = useRef<HTMLDivElement>(null), path = useRef<SVGPathElement>(null), { strokes, mode, tool, mine, label } = useDrawing(), ready = useStory((s) => s.sceneReady), [box, setBox] = useState({ w: 1, h: 1 }), [said, setSaid] = useState(''), [touch, setTouch] = useState(false);
 
+  useEffect(() => { const q = matchMedia(TOUCH), f = () => setTouch(q.matches); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, []);
   useEffect(() => {
     const el = ref.current!; const size = () => { const r = el.getBoundingClientRect(), m = Math.min(r.width, r.height) || 1; setBox({ w: r.width / m, h: r.height / m }); }; size(); const ro = new ResizeObserver(size); ro.observe(el);
     let id = -1, last: V2 = [0, 0]; const d = () => useDrawing.getState();
@@ -36,7 +37,7 @@ function Sheet() {
     const add = (p: V2, soft: number) => { const q: V2 = [last[0] + (p[0] - last[0]) * soft, last[1] + (p[1] - last[1]) * soft]; if (Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.0016) return; last = q; live.stroke!.push(q); };
     const paint = () => { if (path.current && live.stroke) path.current.setAttribute('d', toPath(live.stroke)); };
     const down = (e: PointerEvent) => {
-      if (e.button || id >= 0 || launch.t >= 0 || (e.target as Element).closest('button')) return; e.preventDefault(); id = e.pointerId; el.setPointerCapture(id); Object.assign(input, { zone: 'hero', x: (e.clientX / innerWidth) * 2 - 1 });
+      if (e.button || id >= 0 || matchMedia(TOUCH).matches || launch.t >= 0 || (e.target as Element).closest('button')) return; e.preventDefault(); id = e.pointerId; el.setPointerCapture(id); Object.assign(input, { zone: 'hero', x: (e.clientX / innerWidth) * 2 - 1 });
       if (d().tool === 'turn') { input.down = true; input.captured = true; return; }
       last = point(e); live.stroke = [last]; d().begin(); paint(); setSaid('');
     };
@@ -51,7 +52,7 @@ function Sheet() {
 
   return (
     <div className="sheet-wrap" data-panel="-1,0.34">
-      <div ref={ref} id="feuille" className="sheet" data-tool={tool} data-mode={mode} role="img" aria-label={mine ? `Zone de dessin : ${label}` : 'Zone de dessin. Le bouton « Dessiner pour moi » trace un gribouillis à ta place.'}>
+      <div ref={ref} id="feuille" className="sheet" data-tool={tool} data-mode={mode} role="img" aria-label={touch ? 'Une ampoule se dessine d’un seul trait.' : mine ? `Zone de dessin : ${label}` : 'Zone de dessin. Le bouton « Dessiner pour moi » trace un gribouillis à ta place.'}>
         {/* Même geste, même dessin, avant l'arrivée de la 3D ou si elle est indisponible. */}
         {!ready ? <svg viewBox={`${-box.w / 2} ${-box.h / 2} ${box.w} ${box.h}`} aria-hidden="true">{(mine ? strokes : []).map((s, i) => <path key={i} d={toPath(s)} />)}{!mine ? <g className="autodraw">{strokes.map((s, i) => <path key={i} d={toPath(s)} pathLength={1} />)}</g> : null}<path ref={path} /></svg> : null}
       </div>

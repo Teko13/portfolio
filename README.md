@@ -74,9 +74,9 @@ store/        dessin, estimation, étapes
 - **La ligne** garde toujours le même nombre de points (1024, 512 sur mobile). Chaque dessin les replace, aucun ne la coupe.
 - **Le récit** est une fonction pure de la position de défilement (`scene/lib/story.ts`) : remonter la page donne exactement le même état.
 - **Les vêtements de Personne** (`public/projets/tenues.bin`) viennent du dépôt « personne », allégés. Fichier gzip, petit-boutiste : la longueur de l'en-tête (4 octets), un en-tête JSON `[nom, sommets, indices]` par pièce, puis pour chaque pièce les x, les y, les z et les indices en écarts sur 16 bits, un octet d'ombre par sommet, et un octet de complément si besoin. Leurs contours sont dans `scene/shapes/outfits.json`.
-- **Le menu** est le voyage en miniature (`components/ui/thread.ts`) : le dessin du visiteur, puis un fil 2D qui passe sous chaque étape, entoure celle où l'on est et vibre au défilement ou au toucher. Il n'est redessiné que si quelque chose bouge. Sur mobile, il serpente dans un menu plein écran.
+- **Le menu** est le voyage en miniature (`components/ui/thread.ts`) : le logo (`components/ui/logo.ts`), puis un fil 2D qui passe sous chaque étape, entoure celle où l'on est et vibre au défilement ou au toucher. Il n'est redessiné que si quelque chose bouge. Sur mobile, il serpente dans un menu plein écran.
 - **La fusée** est décrite uniquement par les choix de l'estimateur (`lib/rocket.ts`).
-- **Le dessin du visiteur** reste dans `sessionStorage`. Il ne part que si la case « Joindre mon gribouillis » est cochée.
+- **Le dessin du visiteur** reste dans `sessionStorage`. On ne dessine qu'à la souris ou au stylet d'un ordinateur : au doigt et sur petit écran, l'ampoule se trace seule et le geste fait défiler la page (`TOUCH`, `lib/navigate.ts`). Il ne part que si la case « Joindre mon gribouillis » est cochée.
 
 ## Sans 3D
 
