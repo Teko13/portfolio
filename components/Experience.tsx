@@ -23,7 +23,7 @@ export default function Experience({ content }: { content: SiteContent }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger); const root = document.documentElement, set = useStory.getState().set;
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)');
-    let panels: { el: HTMLElement; a: number; b: number; on: boolean | null }[] = [], width = innerWidth, height = innerHeight, bg = '', tone = '', pinned = false, band = false, marks: Marks | null = null, words: { el: HTMLElement; x: number; y: number; t: string }[] = [], worded = false; const labels = new Map<string, HTMLElement>();
+    let panels: { el: HTMLElement; a: number; b: number; on: boolean | null }[] = [], width = innerWidth, height = innerHeight, bg = '', tone = '', pinned = false, band = false, marks: Marks | null = null, words: { el: HTMLElement; x: number; y: number; left: number; top: number; reach: number; t: string }[] = [], worded = false; const labels = new Map<string, HTMLElement>();
     root.classList.add('is-live'); useDrawing.getState().restore(); useEstimate.getState().restore();
 
     const box = (el: Element): Box => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; };
@@ -45,7 +45,7 @@ export default function Experience({ content }: { content: SiteContent }) {
       });
       // Sur grand écran, l'indication posée sous l'objet s'efface dès que la page repart : elle ne passe jamais devant lui.
       else document.querySelectorAll<HTMLElement>('.world .play').forEach((el) => { const t = box(el.closest('[data-mark]')!); panels.push({ el, a: -Infinity, b: t.top + t.h - V + 0.03 * V, on: null }); });
-      words = [...document.querySelectorAll<HTMLElement>(mobile ? '.brand, .burger' : '.brand, .nav nav a')].map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, t: el.dataset.tone ?? '' }; });
+      words = [...document.querySelectorAll<HTMLElement>(mobile ? '.brand, .burger' : '.brand, .nav nav a:not(.btn)')].map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, top: r.top, reach: Math.hypot(r.width, r.height) / 2, t: el.dataset.tone ?? '' }; });
       labels.clear(); document.querySelectorAll<HTMLElement>('[data-anchor]').forEach((el) => labels.set(el.dataset.anchor!, el));
       const zone = document.getElementById('feuille')?.getBoundingClientRect(), H = layer.current!.offsetHeight, W = innerWidth, perPx = (2 * 9 * Math.tan((14 * Math.PI) / 180)) / H;
       if (zone) { sheet.perPx = perPx; sheet.unit = Math.min(zone.width, zone.height) * perPx; sheet.cx = (zone.left + zone.width / 2 - W / 2) * perPx; sheet.cy = (H / 2 - (zone.top + scrollY + zone.height / 2)) * perPx; }
@@ -60,9 +60,11 @@ export default function Experience({ content }: { content: SiteContent }) {
       const look = story.look; if (!look) return;
       if (look.bg !== bg && launch.t < 0) { bg = look.bg; root.style.backgroundColor = bg; root.style.setProperty('--bg', bg); }
       if (launch.t < 0) { const t = toneOf(look); if (t !== tone) { tone = t; root.dataset.tone = t; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg); } }
-      // Pendant la plongée, la sphère passe derrière le menu : chaque mot prend la couleur qui se lit sur elle.
+      // Pendant la plongée, la sphère passe derrière le menu : chaque mot prend la couleur qui se lit sur elle,
+      // et change d'encre au milieu d'une lettre s'il le faut, exactement au bord.
       const d = launch.t < 0 ? story.disc : null;
-      if (d || worded) { worded = !!d; for (const w of words) { const t = !d ? '' : (Math.hypot(w.x - d.x, w.y - d.y) < d.r ? d.dark : tone === 'night') ? 'night' : 'day'; if (t !== w.t) { w.t = t; if (t) w.el.dataset.tone = t; else delete w.el.dataset.tone; } } }
+      if (d || worded) { worded = !!d; for (const w of words) { const far = d ? Math.hypot(w.x - d.x, w.y - d.y) : 0, cut = !!d && d.dark !== (tone === 'night') && Math.abs(far - d.r) < w.reach; if (cut) { const ink = (n: boolean) => (n ? '#f3f4fc' : '#0e1b3d'); w.el.style.backgroundImage = `radial-gradient(circle at ${(d!.x - w.left).toFixed(1)}px ${(d!.y - w.top).toFixed(1)}px, ${ink(d!.dark)} ${d!.r.toFixed(1)}px, ${ink(!d!.dark)} ${(d!.r + 1).toFixed(1)}px)`; w.el.dataset.cut = ''; } else if (w.el.dataset.cut != null) { delete w.el.dataset.cut; w.el.style.backgroundImage = ''; }
+        const t = !d ? '' : (far < d.r ? d.dark : tone === 'night') ? 'night' : 'day'; if (t !== w.t) { w.t = t; if (t) w.el.dataset.tone = t; else delete w.el.dataset.tone; } } }
       const y = story.rawScroll, st = useStory.getState();
       for (const p of panels) { const on = y >= p.a && y <= p.b; if (on !== p.on) { p.on = on; p.el.dataset.on = on ? '1' : '0'; } }
       const f = story.frame!, near = f.k > 0.5 ? f.to : f.from;
