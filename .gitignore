@@ -16,3 +16,13 @@ github.md
 
 # preview temporaire
 _scene_preview.html
+
+# Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel

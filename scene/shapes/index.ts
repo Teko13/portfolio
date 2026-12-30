@@ -1,0 +1,32 @@
+import type { SiteContent } from '@/config/content';
+import type { RocketSpec } from '@/lib/rocket';
+import { bake, type Baked, type Stroke } from '../lib/strokes';
+import { rocketShape, satelliteShape } from './rocket';
+import { appShape, bagShape, benchShape, chairShape, cubesShape, lighthouseShape, loopShape, phonesShape, plantShape, shopShape, windowShape } from './services';
+import type { Sketch } from './sketch';
+import { centauriShape, dressShape, gardenShape, gateShape, genericShape, passionsShape, pathShape, skillsShape } from './worlds';
+import { writeSignature, writeTeko } from './writing';
+
+export interface ShapeCtx { sketch: Sketch; version: number; mobile: boolean; content: SiteContent; rocket: RocketSpec }
+export const signatureWidth = (mobile: boolean) => (mobile ? 2.7 : 4.6);
+
+/** Registre des tracés : un identifiant, une fonction qui renvoie des traits. */
+export function strokesOf(id: string, c: ShapeCtx): Stroke[] {
+  if (id.startsWith('world:')) { const p = c.content.projects.find((q) => q.slug === id.slice(6)), w = p?.world.kind; return w === 'centauri' ? centauriShape(c.mobile) : w === 'nyrvanah' ? dressShape(c.mobile) : w === 'jardin' ? gardenShape(c.mobile) : genericShape(c.mobile, p?.world.object, p?.items?.length); }
+  switch (id) {
+    case 'loop': return loopShape(); case 'window': return windowShape(c.sketch); case 'app': return appShape(c.sketch);
+    case 'shop': return shopShape(); case 'bag': return bagShape(); case 'bench': return benchShape(); case 'phones': return phonesShape(); case 'chair': return chairShape();
+    case 'cubes': return cubesShape(); case 'lighthouse': return lighthouseShape(); case 'plant': return plantShape(); case 'gate': return gateShape();
+    case 'teko': return writeTeko(c.mobile ? 2.3 : 2.9, c.mobile ? 0.042 : 0.04, -0.02); case 'passions': return passionsShape(c.mobile); case 'path': return pathShape();
+    case 'skills': return skillsShape(c.content.skills.map((s) => s.figure)); case 'rocket': return rocketShape(c.rocket, c.sketch); case 'satellite': return satelliteShape(c.sketch);
+    case 'signature': return writeSignature(signatureWidth(c.mobile), c.mobile ? 0.025 : 0.024, c.mobile).strokes;
+    default: return [];
+  }
+}
+/** Ce dont dépend chaque tracé ; il n'est recalculé que si cette clé change. */
+const keyOf = (id: string, c: ShapeCtx) => (id === 'rocket' ? `${c.rocket.key}|${c.version}` : id === 'window' || id === 'app' || id === 'satellite' ? `${c.version}` : c.mobile ? 'm' : 'd');
+const cache = new Map<string, { key: string; baked: Baked }>();
+export function shapeOf(id: string, c: ShapeCtx, n: number): { key: string; baked: Baked } {
+  const key = `${n}|${keyOf(id, c)}`, hit = cache.get(id); if (hit?.key === key) return hit;
+  const next = { key, baked: bake(strokesOf(id, c), n, { flow: true }) }; cache.set(id, next); return next;
+}
