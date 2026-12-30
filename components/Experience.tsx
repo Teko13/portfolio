@@ -7,7 +7,7 @@ import Lenis from 'lenis';
 import type { SiteContent } from '@/config/content';
 import { frames } from '@/scene/lib/clock';
 import { cues, anchors, input, launch, setStations, sheet, step, story, toneOf } from '@/scene/lib/runtime';
-import { buildStations, isDark, type Box, type Marks } from '@/scene/lib/story';
+import { buildStations, type Box, type Marks } from '@/scene/lib/story';
 import { nav, goTo, goToY } from '@/lib/navigate';
 import { useDrawing } from '@/store/useDrawing';
 import { useEstimate } from '@/store/useEstimate';
@@ -23,7 +23,7 @@ export default function Experience({ content }: { content: SiteContent }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger); const root = document.documentElement, set = useStory.getState().set;
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)');
-    let panels: { el: HTMLElement; a: number; b: number; on: boolean | null }[] = [], width = innerWidth, height = innerHeight, bg = '', tone = '', pinned = false, band = false, marks: Marks | null = null; const labels = new Map<string, HTMLElement>();
+    let panels: { el: HTMLElement; a: number; b: number; on: boolean | null }[] = [], width = innerWidth, height = innerHeight, bg = '', tone = '', pinned = false, band = false, marks: Marks | null = null, words: { el: HTMLElement; x: number; y: number; t: string }[] = [], worded = false; const labels = new Map<string, HTMLElement>();
     root.classList.add('is-live'); useDrawing.getState().restore(); useEstimate.getState().restore();
 
     const box = (el: Element): Box => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; };
@@ -33,16 +33,19 @@ export default function Experience({ content }: { content: SiteContent }) {
       const m0: Marks = { vh: V, hero: one('hero'), deploy: one('deploy'), services: one('services'), work: [...document.querySelectorAll('[data-mark="work"]')].map(box), about: one('about'), skills: one('skills'), budget: one('budget'), contact: one('contact'), orbit: one('orbit') };
       marks = m0; setStations(buildStations(m0, { services: content.services, projects: content.projects, mobile }), V);
       const S = (id: string) => story.stations.find((s) => s.id === id)!, first = content.projects[0];
-      nav.positions = { hero: 0, head: box(document.querySelector('.work-head')!).top - V * 0.4, services: m0.services.top + V * 0.02, work: first ? S(`world:${first.slug}`).a + V * 0.06 : m0.about.top, about: m0.about.top + V * 0.02, skills: m0.skills.top + V * 0.02, budget: m0.budget.top, contact: m0.contact.top, orbit: m0.orbit.top + m0.orbit.h - V };
+      nav.positions = { hero: 0, head: box(document.querySelector('.work-head')!).top + V * (mobile ? 0.14 : -0.1), services: m0.services.top + V * 0.02, work: first ? S(`world:${first.slug}`).a + V * 0.06 : m0.about.top, about: m0.about.top + V * 0.02, skills: m0.skills.top + V * 0.02, budget: m0.budget.top, contact: m0.contact.top, orbit: m0.orbit.top + m0.orbit.h - V };
       // Un panneau n'est visible que pendant sa séquence : jamais deux textes l'un sur l'autre.
       panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')].map((el) => { const [a, b] = el.dataset.panel!.split(',').map(Number), host = el.closest('[data-mark]')!, t = box(host).top; return { el, a: t + a * V, b: t + b * V, on: null }; });
-      // Le titre des projets s'efface avant de croiser le cercle que la ligne trace en haut de l'écran.
-      if (mobile) panels.forEach((p) => { if (p.el.classList.contains('work-head')) p.b = box(p.el).top - 0.42 * V; });
+      // Sur mobile, la liste des projets reste posée sous le cercle, puis s'efface quand on y plonge.
+      if (mobile) panels.forEach((p) => { if (p.el.classList.contains('work-head')) { const h = box(p.el); p.b = h.top + (useStory.getState().webgl === false ? h.h : 0.33 * V); } });
       if (mobile) document.querySelectorAll<HTMLElement>('.sticky-panel').forEach((el) => {
         // Sur mobile, le texte qui s'en va passerait sur la ligne : il s'efface dès que la séquence se libère.
         const host = el.closest('[data-mark]')!, t = box(host), end = t.top + t.h - V + 0.07 * V, own = panels.find((p) => p.el === el), copy = el.querySelector<HTMLElement>(':scope > .copy');
         if (own) own.b = Math.min(own.b, end); else if (copy) panels.push({ el: copy, a: -Infinity, b: end, on: null });
       });
+      // Sur grand écran, l'indication posée sous l'objet s'efface dès que la page repart : elle ne passe jamais devant lui.
+      else document.querySelectorAll<HTMLElement>('.world .play').forEach((el) => { const t = box(el.closest('[data-mark]')!); panels.push({ el, a: -Infinity, b: t.top + t.h - V + 0.03 * V, on: null }); });
+      words = [...document.querySelectorAll<HTMLElement>(mobile ? '.brand, .burger' : '.brand, .nav nav a')].map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, t: el.dataset.tone ?? '' }; });
       labels.clear(); document.querySelectorAll<HTMLElement>('[data-anchor]').forEach((el) => labels.set(el.dataset.anchor!, el));
       const zone = document.getElementById('feuille')?.getBoundingClientRect(), H = layer.current!.offsetHeight, W = innerWidth, perPx = (2 * 9 * Math.tan((14 * Math.PI) / 180)) / H;
       if (zone) { sheet.perPx = perPx; sheet.unit = Math.min(zone.width, zone.height) * perPx; sheet.cx = (zone.left + zone.width / 2 - W / 2) * perPx; sheet.cy = (H / 2 - (zone.top + scrollY + zone.height / 2)) * perPx; }
@@ -56,8 +59,10 @@ export default function Experience({ content }: { content: SiteContent }) {
     const apply = () => {
       const look = story.look; if (!look) return;
       if (look.bg !== bg && launch.t < 0) { bg = look.bg; root.style.backgroundColor = bg; root.style.setProperty('--bg', bg); }
-      // Pendant la plongée, c'est la sphère qui fait le fond du menu.
-      if (launch.t < 0) { const g = story.frame?.gate, st0 = useStory.getState(), t = g && g.dive > (st0.mobile ? 0.29 : 0.44) ? (isDark(g.color) ? 'night' : 'day') : toneOf(look); if (t !== tone) { tone = t; root.dataset.tone = t; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg); } }
+      if (launch.t < 0) { const t = toneOf(look); if (t !== tone) { tone = t; root.dataset.tone = t; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg); } }
+      // Pendant la plongée, la sphère passe derrière le menu : chaque mot prend la couleur qui se lit sur elle.
+      const d = launch.t < 0 ? story.disc : null;
+      if (d || worded) { worded = !!d; for (const w of words) { const t = !d ? '' : (Math.hypot(w.x - d.x, w.y - d.y) < d.r ? d.dark : tone === 'night') ? 'night' : 'day'; if (t !== w.t) { w.t = t; if (t) w.el.dataset.tone = t; else delete w.el.dataset.tone; } } }
       const y = story.rawScroll, st = useStory.getState();
       for (const p of panels) { const on = y >= p.a && y <= p.b; if (on !== p.on) { p.on = on; p.el.dataset.on = on ? '1' : '0'; } }
       const f = story.frame!, near = f.k > 0.5 ? f.to : f.from;
@@ -85,7 +90,7 @@ export default function Experience({ content }: { content: SiteContent }) {
     let rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(() => { measure(); ScrollTrigger.refresh(); }, 120); }); ro.observe(document.getElementById('contenu')!);
     const onMove = (e: PointerEvent) => { input.x = (e.clientX / innerWidth) * 2 - 1; input.y = 1 - (e.clientY / innerHeight) * 2; if (e.pointerType === 'mouse') input.over = true; };
     const onHash = () => { const id = location.hash.slice(1); if (nav.positions[id] != null) goTo(id); };
-    const onClick = (e: MouseEvent) => { const a = (e.target as Element).closest?.('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey) return; const id = a.getAttribute('href')!.slice(1); if (nav.positions[id] == null) return; e.preventDefault(); goTo(id); };
+    const onClick = (e: MouseEvent) => { const a = (e.target as Element).closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return; const id = a.getAttribute('href')!.slice(1); if (nav.positions[id] == null) return; e.preventDefault(); goTo(id); };
     // Au clavier, un élément caché dans une autre séquence ramène à sa séquence.
     const onFocus = (e: FocusEvent) => { const p = (e.target as Element).closest?.<HTMLElement>('[data-panel]'); if (!p || p.dataset.on !== '0' || !(e.target as Element).matches(':focus-visible')) return; const q = panels.find((x) => x.el === p); if (q) goToY(q.a + (q.b - q.a) * 0.5); };
     addEventListener('resize', onResize); addEventListener('pointermove', onMove, { passive: true }); addEventListener('hashchange', onHash); document.addEventListener('click', onClick); document.addEventListener('focusin', onFocus); mq.addEventListener('change', measure);

@@ -6,9 +6,12 @@ import type { TypeId } from './pricing';
  * Au rendu, lib/content.ts interroge d'abord le CMS existant (celui qui lit
  * Supabase) et complète avec ce fichier. Si le CMS ne répond pas, ce fichier
  * suffit. Les composants ne connaissent que SiteContent.
+ *
+ * Projets : le CMS décide de la liste, de l'ordre, des textes et des liens. Ce
+ * fichier n'y ajoute que le monde 3D de chacun, reconnu à son titre ou à son site.
  */
 export type ServiceObject = 'shop' | 'bag' | 'bench' | 'phones' | 'chair' | 'cubes' | 'lighthouse' | 'plant' | 'window';
-export type WorldKind = 'centauri' | 'nyrvanah' | 'jardin' | 'generic';
+export type WorldKind = 'centauri' | 'aero' | 'mue' | 'minaude' | 'sillage' | 'personne' | 'aplomb' | 'certiscan' | 'generic';
 
 export interface Service {
   slug: string; title: string; text: string; tags: string[]; object: ServiceObject;
@@ -18,7 +21,9 @@ export interface Service {
 export interface Project {
   slug: string; title: string; text: string; tags: string[]; url?: string; source?: string;
   image?: string; video?: string;
-  world: { kind: WorldKind; background: string; accent: string; dark: boolean; object?: 'knot' | 'gem' | 'stack' | 'spiral' };
+  /** Vidéo du CMS dont `video` est un extrait léger. Si le CMS en change, c'est la nouvelle qui sert. */
+  clipOf?: string;
+  world: { kind: WorldKind; background: string; accent: string; dark: boolean; /** Couleur de la ligne. */ ink?: string; object?: 'knot' | 'gem' | 'stack' | 'spiral' };
   /** Le petit geste proposé dans le monde. */
   play: { hint: string; button: string };
   /** Monde partagé : un écran par projet, le visiteur passe de l'un à l'autre. */
@@ -70,16 +75,46 @@ export const CONTENT: SiteContent = {
       play: { hint: 'Touche une planète : ton idée passe d’une IA à l’autre.', button: 'Envoyer une impulsion' },
     },
     {
-      slug: 'nyrvanah', title: 'Nyrvanah', text: 'Une boutique en ligne pour une marque de vêtements.', tags: [], url: 'https://www.nyrvanah.fr/',
-      image: '/projets/nyrvanah.jpg',
-      world: { kind: 'nyrvanah', background: '#EFE6D8', accent: '#A9764B', dark: false },
-      play: { hint: 'Fais tourner la robe, le tissu suit.', button: 'Faire tourner la robe' },
+      slug: 'aero-vision', title: 'Aero Vision', text: 'Landing page e-commerce immersive pour des lunettes connectées.', tags: [], url: 'https://aero-vision-theta.vercel.app/',
+      image: MEDIA + 'medias/projet_1795965972765_nyi6mwpkc7.jpg', video: '/projets/aero-vision.mp4', clipOf: 'projet_video_1795978606065_cy86c89h9zd',
+      world: { kind: 'aero', background: '#E9EBF0', accent: '#5546C0', ink: '#19191B', dark: false },
+      play: { hint: 'Touche les lunettes : elles s’ouvrent, pièce par pièce.', button: 'Démonter, remonter' },
     },
     {
-      slug: 'jardin-enchante', title: 'Jardin Enchanté', text: 'Site e-commerce de vente de fleurs.', tags: ['Next.js', 'Stripe'], url: 'https://jardin-enchante.vercel.app/', source: 'https://github.com/Teko13/jardin_enchante',
-      image: '/projets/jardin-enchante.jpg',
-      world: { kind: 'jardin', background: '#F8E9EC', accent: '#D85C86', dark: false },
-      play: { hint: 'Passe sur les fleurs pour les faire éclore.', button: 'Cueillir le bouquet' },
+      slug: 'mue', title: 'MUE', text: 'Un site e-commerce immersif pour une marque de coque de téléphone.', tags: [], url: 'https://mue-rhino.vercel.app/', source: 'https://github.com/Teko13/mue',
+      image: MEDIA + 'medias/projet_1798636114103_cfmi9nne5um.png', video: '/projets/mue.mp4', clipOf: 'projet_video_1798637964537_box341uso4e',
+      world: { kind: 'mue', background: '#F1E6DA', accent: '#1F3FD6', ink: '#1D1B1A', dark: false },
+      play: { hint: 'Touche le téléphone : il change de peau.', button: 'Changer de coque' },
+    },
+    {
+      slug: 'minaude', title: 'Minaude', text: 'Un site e-commerce pour une marque de cosmétique.', tags: [], url: 'https://minaude.vercel.app/', source: 'https://github.com/Teko13/minaude',
+      image: MEDIA + 'medias/projet_1798636314571_dz74u4f0mqc.png', video: '/projets/minaude.mp4', clipOf: 'projet_video_1798638001232_nckke6p6lo',
+      world: { kind: 'minaude', background: '#FFD9E6', accent: '#C2185F', ink: '#4A0F2C', dark: false },
+      play: { hint: 'Touche le rouge à lèvres : son ruban se noue.', button: 'Nouer le ruban' },
+    },
+    {
+      slug: 'sillage', title: 'Sillage', text: 'Un site immersif pour une agence de voyage.', tags: [], url: 'https://sillage-trip.vercel.app/', source: 'https://github.com/Teko13/sillage',
+      image: MEDIA + 'medias/projet_1798636703784_wqhkorukv7e.png', video: '/projets/sillage.mp4', clipOf: 'projet_video_1798636716405_2y2tri3jd1f',
+      world: { kind: 'sillage', background: '#DDE7E0', accent: '#D9481F', ink: '#10312B', dark: false },
+      play: { hint: 'Fais tourner le hublot : le ciel bouge avec toi.', button: 'Changer de ciel' },
+    },
+    {
+      slug: 'personne', title: 'Personne', text: 'Un site e-commerce immersif pour une marque de vêtement.', tags: [], url: 'https://personne-shop.vercel.app/', source: 'https://github.com/Teko13/personne',
+      image: MEDIA + 'medias/projet_1798636521917_9hgak5p4p4p.png', video: '/projets/personne.mp4', clipOf: 'projet_video_1798638030550_jmhfcm2yv1',
+      world: { kind: 'personne', background: '#F5F1E4', accent: '#A5281B', ink: '#17171A', dark: false },
+      play: { hint: 'Touche la tenue pour en essayer une autre.', button: 'Changer de tenue' },
+    },
+    {
+      slug: 'aplomb', title: 'Aplomb', text: 'Site vitrine immersif pour une société de construction.', tags: [], url: 'https://aplomb-build.vercel.app/', source: 'https://github.com/Teko13/aplomb',
+      image: MEDIA + 'medias/projet_1798634692888_doy2lbqm8x7.png', video: '/projets/aplomb.mp4', clipOf: 'projet_video_1798638063423_x8rwzjmbdhb',
+      world: { kind: 'aplomb', background: '#E4E2DC', accent: '#BD3216', ink: '#2B2E31', dark: false },
+      play: { hint: 'Touche l’immeuble : la grue pose l’étage suivant.', button: 'Poser un étage' },
+    },
+    {
+      slug: 'certiscan', title: 'CertiScan', text: "Application web de vérification de l'authenticité des documents administratifs français via les codes QR 2D-Doc.", tags: [], url: 'https://certiscan-one.vercel.app/',
+      image: MEDIA + 'medias/projet_1762798198091_4zmherm1qm.png', video: '/projets/certiscan.mp4', clipOf: 'projet_video_1763037144761_gfme1i2dv3q',
+      world: { kind: 'certiscan', background: '#161618', accent: '#FACC15', ink: '#F3F0E4', dark: true },
+      play: { hint: 'Touche le document : le téléphone vérifie s’il est vrai.', button: 'Scanner le document' },
     },
   ],
   diplomas: [
@@ -116,7 +151,7 @@ export const CONTENT: SiteContent = {
 
 /** Monde par défaut d'un projet ajouté depuis l'administration. */
 export const DEFAULT_WORLD: Project['world'] = { kind: 'generic', background: '#E9ECF8', accent: '#5546C0', dark: false, object: 'knot' };
-/** Les projets du CMS sans monde à eux se partagent celui-ci : une spirale d'écrans. */
+/** Quand plusieurs projets du CMS n'ont pas encore leur monde, ils se partagent celui-ci : une spirale d'écrans. */
 export const SHARED: Omit<Project, 'items'> = {
   slug: 'autres-projets', title: 'Et aussi', text: 'D’autres sites que j’ai conçus et mis en ligne.', tags: [],
   world: { kind: 'generic', background: '#E9ECF8', accent: '#5546C0', dark: false, object: 'spiral' },

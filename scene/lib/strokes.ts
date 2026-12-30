@@ -38,11 +38,11 @@ export const rand = (seed: number) => { let s = seed * 9301 + 49297; return () =
 
 /* ---------- primitives ---------- */
 export const seg = (...pts: V3[]): V3[] => pts;
-export function rect(cx: number, cy: number, w: number, h: number, z = 0, r = 0): V3[] {
+export function rect(cx: number, cy: number, w: number, h: number, z = 0, r = 0, n = 5): V3[] {
   const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2;
   if (r <= 0) return [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [x0, y0, z]];
   const out: V3[] = [];
-  const corner = (x: number, y: number, a: number) => { for (let i = 0; i <= 5; i++) { const t = a + (i / 5) * (Math.PI / 2); out.push([x + Math.cos(t) * r, y + Math.sin(t) * r, z]); } };
+  const corner = (x: number, y: number, a: number) => { for (let i = 0; i <= n; i++) { const t = a + (i / n) * (Math.PI / 2); out.push([x + Math.cos(t) * r, y + Math.sin(t) * r, z]); } };
   corner(x0 + r, y0 + r, Math.PI); corner(x1 - r, y0 + r, -Math.PI / 2); corner(x1 - r, y1 - r, 0); corner(x0 + r, y1 - r, Math.PI / 2);
   out.push([...out[0]] as V3);
   return out;

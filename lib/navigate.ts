@@ -23,5 +23,5 @@ export function goTo(id: string) {
   goToY(Math.max(0, y), id);
   if (location.hash !== `#${id}`) history.replaceState(null, '', id === 'hero' ? location.pathname + location.search : `#${id}`);
 }
-export function goToStation(id: string) { const s = story.stations.find((x) => x.id === id); if (s) goToY(settlePoint(s)); }
+export function goToStation(id: string, focus?: string) { const s = story.stations.find((x) => x.id === id); if (s) goToY(settlePoint(s), focus); return !!s; }
 export const isMobile = () => useStory.getState().mobile;

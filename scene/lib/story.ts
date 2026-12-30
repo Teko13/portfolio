@@ -1,4 +1,4 @@
-import type { Project, ServiceObject } from '@/config/content';
+import type { Project, ServiceObject, WorldKind } from '@/config/content';
 import { clamp, lerp, ramp, smoother, type V3 } from './strokes';
 
 /**
@@ -55,9 +55,9 @@ export function buildStations(m: Marks, { services, projects, mobile }: StoryInp
   projects.forEach((p, i) => {
     const w = m.work[i]; if (!w) return;
     const prev = i ? projects[i - 1].world : null, before: Partial<Look> = prev ? worldLook(prev) : { floor: 0 }, sx = mobile ? 0 : 0.36, sy = mobile ? 0.36 : 0;
-    add(`gate:${p.slug}`, 'gate', w.top - 0.5 * V, w.top - 0.4 * V, { p: [0, 0, mobile ? 12 : 8.4], t: [0, 0, 0], fov: 28, sx, sy }, { ...before, floor: 0 }, 0, { gate: p.world.background });
-    const cam: Cam = p.world.kind === 'centauri' ? (mobile ? { p: [0, 5.2, 18.6], t: [0, 0, 0], fov: 28, sx, sy: 0.52 } : { p: [0, 3, 9.2], t: [0, 0, 0], fov: 28, sx: 0.42, sy: 0.02 }) : mobile ? { p: [0, 1.1, p.world.kind === 'jardin' ? 19.4 : 18.4], t: [0, p.world.kind === 'jardin' ? 0.1 : 0, 0], fov: 28, sx, sy: 0.53 } : obj(p.world.kind === 'jardin' ? 8.8 : 8.2, 0.42, 0.7);
-    add(`world:${p.slug}`, `world:${p.slug}`, w.top - 0.02 * V, w.top + w.h - V + 0.14 * V, cam, worldLook(p.world), 0, { world: p.slug });
+    add(`gate:${p.slug}`, 'gate', w.top - (mobile && !i ? 1.33 : 0.5) * V, w.top - (mobile && !i ? 0.9 : 0.4) * V, { p: [0, 0, mobile ? (i ? 12 : 15.6) : 8.4], t: [0, 0, 0], fov: 28, sx, sy: mobile && !i ? 0.42 : sy }, { ...before, floor: 0 }, 0, { gate: p.world.background });
+    const v = VIEW[p.world.kind], cam: Cam = p.world.kind === 'centauri' ? (mobile ? { p: [0, 5.2, 18.6], t: [0, 0, 0], fov: 28, sx, sy: 0.52 } : { p: [0, 3, 9.2], t: [0, 0, 0], fov: 28, sx: 0.42, sy: 0.02 }) : mobile ? { p: [v.x, v.y * 1.5, 18.4 * v.far], t: [v.x, 0, 0], fov: 28, sx, sy: 0.53 } : { p: [v.x, v.y, 8.2 * v.far], t: [v.x, -0.02, 0], fov: 28, sx: 0.42, sy: 0.02 };
+    add(`world:${p.slug}`, `world:${p.slug}`, w.top - 0.02 * V, w.top + w.h - V + 0.14 * V, cam, worldLook(p.world), v.yaw, { world: p.slug });
   });
   const A = m.about;
   add('teko', 'teko', A.top - 0.1 * V, A.top + 0.3 * V, obj(8.2, 0.4, 0.3), { floor: 0, wallZ: -0.7, wall: 1 }, -0.12);
@@ -75,11 +75,14 @@ export function buildStations(m: Marks, { services, projects, mobile }: StoryInp
   return S;
 }
 
+/** Angle, hauteur et recul de la caméra devant chaque objet. */
+const VIEW: Record<WorldKind, { yaw: number; x: number; y: number; far: number }> = {
+  centauri: { yaw: 0, x: 0, y: 0, far: 1 }, generic: { yaw: 0, x: 0, y: 0.7, far: 1 }, aero: { yaw: -0.58, x: 0.3, y: 1.4, far: 1.02 }, mue: { yaw: -0.42, x: 0, y: 0.4, far: 0.98 }, minaude: { yaw: -0.12, x: 0, y: 1.3, far: 1 },
+  sillage: { yaw: -0.36, x: 0, y: 0.5, far: 1 }, personne: { yaw: -0.34, x: 0, y: 0.5, far: 1.02 }, aplomb: { yaw: -0.5, x: 0, y: 1.2, far: 1.1 }, certiscan: { yaw: -0.12, x: 0, y: 0.4, far: 1 },
+};
 export function worldLook(w: Project['world']): Partial<Look> {
   if (w.kind === 'centauri') return { bg: w.background, ink: '#8FB0FF', tip: '#FFFFFF', env: 0.4, key: 0.5, stars: 0.9, floor: 0 };
-  if (w.kind === 'nyrvanah') return { bg: w.background, ink: '#5E3A22', tip: '#C98A4E', env: 0.95, key: 1.05, floor: 1 };
-  if (w.kind === 'jardin') return { bg: w.background, ink: '#2C6A4B', tip: w.accent, env: 1, key: 1, floor: 0.8 };
-  return { bg: w.background, ink: w.dark ? PEARL : NAVY, tip: w.accent, env: w.dark ? 0.5 : 1, stars: w.dark ? 0.6 : 0, floor: w.dark ? 0 : 1 };
+  return { bg: w.background, ink: w.ink ?? (w.dark ? PEARL : NAVY), tip: w.accent, env: w.dark ? 0.6 : 1, key: w.dark ? 0.9 : 1, stars: w.kind === 'generic' && w.dark ? 0.6 : 0, floor: w.dark ? 0 : 1 };
 }
 
 const hex = (h: string): V3 => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as V3;
@@ -114,11 +117,11 @@ export function evaluate(S: Station[], u: number, vh: number): Frame {
   if (moving && next.gate) gate = { color: next.gate, grow: ramp(k, 0.8, 1) * 0.6, dive: 0 };
   if (!moving && from.gate) gate = { color: from.gate, grow: 0.6 + 0.4 * ramp(u, from.a, from.b), dive: 0 };
   if (moving && from.gate) {
-    // La plongée : la sphère couvre tout l'écran, puis le monde prend sa place.
+    // La plongée : la sphère grandit derrière la ligne jusqu'à couvrir l'écran, puis le monde prend sa place. L'anneau reste visible, à l'encre du monde d'arrivée.
     const dive = ramp(k, 0, 0.5);
     gate = dive < 1 ? { color: from.gate, grow: 1, dive: dive * dive } : null;
-    look = mixLook(from.look, next.look, k, true);
-    cam = k < 0.5 ? from.cam : mixCam({ ...next.cam, p: [next.cam.p[0], next.cam.p[1], next.cam.p[2] * 1.35] }, next.cam, smoother(ramp(k, 0.5, 1)));
+    const over = ramp(k, 0.03, 0.14); look = { ...mixLook(from.look, next.look, k, true), ink: mixHex(from.look.ink, next.look.ink, over), tip: mixHex(from.look.tip, next.look.tip, over) };
+    cam = mixCam(from.cam, next.cam, smoother(ramp(k, 0.12, 1)));
   }
   return { i, from, to: moving ? next : from, k, look, cam, levels, gate };
 }

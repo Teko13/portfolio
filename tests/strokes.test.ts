@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { CONTENT, DEFAULT_WORLD } from '@/config/content';
+import { describeRocket } from '@/lib/rocket';
+import { strokesOf } from '@/scene/shapes';
+import { useEstimate } from '@/store/useEstimate';
+import { SKINS } from '@/scene/shapes/projects';
 import { bake, box, rect, spline, type Stroke, type V3 } from '@/scene/lib/strokes';
 
 const gaps = (p: Float32Array) => { let m = 0; for (let i = 3; i < p.length; i += 3) m = Math.max(m, Math.hypot(p[i] - p[i - 3], p[i + 1] - p[i - 2], p[i + 2] - p[i - 1])); return m; };
@@ -26,3 +31,14 @@ it('garde les coins nets', () => {
   expect(best).toBeLessThan(1e-5);
 });
 it('spline passe par ses points', () => expect(spline([[0, 0, 0], [1, 1, 0], [2, 0, 0]], 8)[8]).toEqual([1, 1, 0]));
+
+describe.each([false, true])('mondes des projets (mobile : %s)', (mobile) => {
+  const ctx = (look = 0) => ({ sketch: { strokes: [], w: 1, h: 1 } as never, version: 0, mobile, content: { ...CONTENT, projects: [...CONTENT.projects, { ...CONTENT.projects[0], slug: 'nouveau', world: DEFAULT_WORLD }] }, rocket: describeRocket(useEstimate.getState().sel), look: { mue: look, personne: look } });
+  it.each([...CONTENT.projects.map((p) => p.slug), 'nouveau'])('%s : une seule ligne, qui commence par l’écran et reste cadrée', (slug) => {
+    for (let look = 0; look < (slug === 'mue' ? SKINS.length : 3); look++) {
+      const strokes = strokesOf(`world:${slug}`, ctx(look)), b = bake(strokes, mobile ? 512 : 1024, { flow: true });
+      expect(strokes.length).toBeGreaterThan(2); expect(b.boneA[0]).toBe(1); expect([...b.pos, ...b.rad].every(Number.isFinite)).toBe(true);
+      for (let i = 0; i < b.n; i++) { const [x, y, z] = [b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2]]; expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThan(2.1); expect(Math.abs(y)).toBeLessThan(1.6); }
+    }
+  });
+});

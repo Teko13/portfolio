@@ -3,7 +3,7 @@ import { CMS_API, CONTENT, DEFAULT_PLAY, DEFAULT_WORLD, SHARED, type Diploma, ty
 import type { TypeId } from '@/config/pricing';
 
 /**
- * Source de contenu. Le CMS existant (Supabase) reste maître des projets et des
+ * Source de contenu. Le CMS existant (Supabase) est maître des projets et des
  * diplômes ; pour les services, il peut ajouter ou désactiver des entrées. Les
  * textes validés pour cette version priment sur ceux du CMS quand les deux
  * existent (config/content.ts), l'inverse se règle avec CMS_TEXTS=1.
@@ -40,24 +40,24 @@ async function media(url: string | undefined, video = false): Promise<string | u
   } catch { return video ? undefined : url; }
 }
 
+/** Le début d'une description trop longue suffit : le détail est sur le site du projet. */
+const summary = (t: string) => { const s = sentence(t); return s.length > 110 && s.includes(' : ') ? sentence(s.split(' : ')[0]) : s; };
+const hostOf = (u?: string) => { try { return new URL(u ?? '').hostname.replace(/^www\./, ''); } catch { return ''; } };
+
 /**
- * Les projets qui ont leur monde (config/content.ts) ouvrent la marche ; le CMS met à
- * jour leurs liens et leurs images. Tous les autres projets du CMS suivent, dans son
- * ordre, dans un monde partagé.
+ * Le CMS est la seule référence : sa liste, son ordre, ses textes, ses liens. Un projet
+ * supprimé là-bas disparaît d'ici. Chaque projet connu retrouve son monde ; les nouveaux
+ * reçoivent le monde par défaut, ou se partagent une spirale d'écrans s'ils sont plusieurs.
  */
 async function mergeProjects(rows: Raw[] | null): Promise<Project[]> {
-  const all = (rows ?? []).filter((r) => r.index != null && str(r.titre)).sort(order), by = new Map(all.map((r) => [slugify(str(r.titre)), r]));
-  const own = await Promise.all(CONTENT.projects.map(async (p): Promise<Project> => {
-    const r = by.get(p.slug); if (!r) return { ...p, image: await media(p.image), video: await media(p.video, true) };
-    const [image, video] = await Promise.all([media(httpUrl(r.image_url) ?? p.image), media(httpUrl(r.video_url) ?? p.video, true)]);
-    return { ...p, text: useCmsTexts() ? sentence(str(r.description)) || p.text : p.text, url: httpUrl(r.acces_url) ?? p.url, source: httpUrl(r.source_url) ?? p.source, image, video };
+  if (!rows) return Promise.all(CONTENT.projects.map(async (p) => ({ ...p, image: await media(p.image) })));
+  const list = await Promise.all(rows.filter((r) => r.index != null && str(r.titre)).sort(order).map(async (r): Promise<Project> => {
+    const slug = slugify(str(r.titre)), url = httpUrl(r.acces_url), p = CONTENT.projects.find((q) => q.slug === slug) ?? CONTENT.projects.find((q) => url && hostOf(q.url) === hostOf(url)), film = httpUrl(r.video_url);
+    const [image, video] = await Promise.all([media(httpUrl(r.image_url)), film && p?.clipOf && film.includes(p.clipOf) ? p.video : media(film, true)]);
+    return { slug: p?.slug ?? slug, title: str(r.titre), text: summary(str(r.description)) || p?.text || '', tags: tagsOf(r.tags), url, source: httpUrl(r.source_url)?.replace(/\.git$/, ''), image, video, world: p?.world ?? DEFAULT_WORLD, play: p?.play ?? DEFAULT_PLAY };
   }));
-  const mine = new Set(CONTENT.projects.map((p) => p.slug));
-  const items = await Promise.all(all.filter((r) => !mine.has(slugify(str(r.titre)))).map(async (r): Promise<Project> => ({
-    slug: slugify(str(r.titre)), title: str(r.titre), text: sentence(str(r.description)), tags: tagsOf(r.tags),
-    url: httpUrl(r.acces_url), source: httpUrl(r.source_url)?.replace(/\.git$/, ''), image: await media(httpUrl(r.image_url)), world: DEFAULT_WORLD, play: DEFAULT_PLAY,
-  })));
-  return items.length > 1 ? [...own, { ...SHARED, items }] : [...own, ...items];
+  const fresh = list.filter((p) => p.world === DEFAULT_WORLD);
+  return fresh.length > 1 ? [...list.filter((p) => p.world !== DEFAULT_WORLD), { ...SHARED, items: fresh }] : list;
 }
 
 function mergeServices(rows: Raw[] | null): Service[] {

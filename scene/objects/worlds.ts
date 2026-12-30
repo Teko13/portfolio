@@ -3,7 +3,7 @@ import type { Project } from '@/config/content';
 import { clamp, damp, rand, ramp, smooth, smoother, TAU, type V3 } from '../lib/strokes';
 import { ball, cyl, extrude, HUE, Kit, lathe, mixP, outline, rbox, slab, strokesGeometry, tube, type Ctx, type SceneObject } from '../lib/matter';
 import { anchors, cues, input, spin } from '../lib/runtime';
-import { CLOCHE, DRESS, dressPoint, FIGURES, FLOWERS, GEM, KNOT, NEEDLE, NET, PAD_BTN, PAD_OUT, PASSION_AT, PASSION_R, PLANETS, SAT, SPIRAL, STACK, skillSlot, type Figure } from '../shapes/worlds';
+import { FIGURES, GEM, KNOT, NET, PAD_BTN, PAD_OUT, PASSION_AT, PASSION_R, PLANETS, SAT, SPIRAL, STACK, skillSlot, type Figure } from '../shapes/worlds';
 import { placeSketch, type Sketch } from '../shapes/sketch';
 
 const P = HUE.porcelain, N = HUE.navy, I = HUE.indigo, S = HUE.shade, L = HUE.lilac;
@@ -40,78 +40,6 @@ export function createCentauri(mobile: boolean): SceneObject {
     worlds.forEach((w, j) => { const on = reduced ? 1 : e > j + 0.95 && e < 14 ? 1 : 0; w.lit = damp(w.lit, on, 7, dt); w.born.visible = w.lit > 0.01; w.born.scale.setScalar(Math.max(0.001, w.lit)); if (j % 3 === 2) w.born.children.forEach((c, q) => { c.scale.y = 0.25 + 0.75 * Math.abs(Math.sin(t * 3.1 + q * 0.9)) * (1 - Math.abs(q - 4) / 7); }); w.born.rotation.y = Math.sin(t * 0.7 + j) * 0.25; w.body.scale.setScalar(1 + 0.14 * Math.exp(-((e - j - 1) ** 2) * 6)); });
     star.scale.setScalar(m * (1 + 0.02 * Math.sin(t * 2))); lamp('#7FA0FF', 14 * m, [0, 0, 0], 14);
   });
-}
-
-/* ---------- Nyrvanah : le tissu suit, avec un temps de retard ---------- */
-export function createDress(mobile: boolean): SceneObject {
-  const kit = new Kit(mobile), g = new THREE.Group(), cols = mobile ? 90 : 160, rows = mobile ? 36 : 60, pos: number[] = [], idx: number[] = [], v3: V3 = [0, 0, 0];
-  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) { const p = dressPoint((i / cols) * TAU, j / rows, v3); pos.push(...p); }
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const twist = { value: 0 }, flare = { value: 0 }, wind = { value: 0 };
-  const cloth = kit.mat('#FFFDF7', { rough: 0.92, coat: 0, double: true }), base = cloth.onBeforeCompile;
-  cloth.onBeforeCompile = (s, r) => {
-    base.call(cloth, s, r); Object.assign(s.uniforms, { uTwist: twist, uFlare: flare, uWind: wind });
-    const swing = `float fk = clamp((${DRESS.top.toFixed(2)} - position.y) / ${(DRESS.top - DRESS.bottom).toFixed(2)}, 0., 1.), fa = uTwist * fk * fk; mat2 fr = mat2(cos(fa), -sin(fa), sin(fa), cos(fa));`;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTwist; uniform float uFlare; uniform float uWind;')
-      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${swing} objectNormal.xz = fr * objectNormal.xz;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz = fr * transformed.xz * (1. + uFlare * fk * fk + .018 * fk * sin(uWind + position.y * 4. + position.x * 3.));');
-  };
-  cloth.customProgramCacheKey = () => 'cloth'; const mesh = kit.add(g, geo, cloth); mesh.customDepthMaterial = undefined; mesh.receiveShadow = !mobile;
-  const belt: V3[] = Array.from({ length: 40 }, (_, i) => dressPoint((i / 39) * TAU, 0.32).map((c, k) => (k === 1 ? c : c * 1.03)) as V3); kit.add(g, tube(belt, 0.026, 60, 8), kit.mat('#A9764B', { rough: 0.6 }));
-  // L'aiguille et sa bobine.
-  const needle = new THREE.Group(); g.add(needle); const e = new THREE.Vector3(...NEEDLE.eye), q = new THREE.Vector3(...NEEDLE.tip), dir = q.clone().sub(e), len = dir.length();
-  const body = kit.add(needle, new THREE.CylinderGeometry(0.02, 0.002, len, 16), kit.mat('#CDD2DE', { rough: 0.15, metal: 0.9 })); body.position.copy(e).addScaledVector(dir, 0.54); body.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize());
-  const eye = kit.add(needle, new THREE.TorusGeometry(0.036, 0.012, 10, 24), kit.mat('#CDD2DE', { rough: 0.15, metal: 0.9 })); eye.position.copy(e); eye.quaternion.copy(body.quaternion); eye.scale.y = 1.7;
-  const spool = new THREE.Group(); spool.position.set(-1.35, -1.25, 0.5); g.add(spool);
-  for (const y of [0.03, 0.43]) kit.add(spool, cyl(0.17, 0.17, 0.05), kit.mat('#E9D9BF', { rough: 0.7 }), { p: [0, y, 0] }); kit.add(spool, cyl(0.12, 0.12, 0.36), kit.mat('#5E3A22', { rough: 0.8 }), { p: [0, 0.23, 0] });
-  let hem = 0, vel = 0, seen = 0, start = 0;
-  return wrap(kit, g, ({ dt, t, rig, reduced, m }) => {
-    if (cues.twirl !== seen) { seen = cues.twirl; spin.vy = 9; }
-    if (m <= 0) { hem = spin.yaw; vel = 0; start = t; }
-    const h = Math.min(dt, 0.033); vel += ((spin.yaw - hem) * 42 - vel * 4.4) * h; hem += vel * h; if (reduced) { hem = spin.yaw; vel = 0; }
-    twist.value = clamp(hem - spin.yaw, -1.3, 1.3); flare.value = damp(flare.value, Math.min(0.34, Math.abs(vel) * 0.05), 5, dt); wind.value = reduced ? 0 : t * 1.3;
-    // Le trait de couture suit exactement le même mouvement que le tissu.
-    rig.deform = (p, n) => { const tw = twist.value, fl = flare.value; for (let i = 0; i < n * 3; i += 3) { const k = clamp((DRESS.top - p[i + 1]) / (DRESS.top - DRESS.bottom)); if (Math.hypot(p[i], p[i + 2]) > 1.25 || p[i] > 0.6 && p[i + 1] > 0.3) continue; const a = tw * k * k, s = 1 + fl * k * k + 0.018 * k * Math.sin(wind.value + p[i + 1] * 4 + p[i] * 3), x = p[i], z = p[i + 2]; p[i] = (Math.cos(a) * x + Math.sin(a) * z) * s; p[i + 2] = (-Math.sin(a) * x + Math.cos(a) * z) * s; } };
-    const c = reduced ? 0 : t - start; needle.position.set(Math.sin(c * 1.6) * 0.05, Math.sin(c * 3.2) * 0.05, 0); needle.updateMatrix(); rig.bones[2].copy(needle.matrix);
-  });
-}
-
-/* ---------- Jardin Enchanté ---------- */
-export function createGarden(mobile: boolean): SceneObject {
-  const kit = new Kit(mobile), g = new THREE.Group(), { r, y0, wall, top } = CLOCHE;
-  kit.add(g, lathe([[0, -0.1], [r + 0.12, -0.1], [r + 0.14, -0.05], [r + 0.12, 0], [0, 0]].map(([a, b]) => [a, b + y0] as [number, number]), 64), kit.mat('#F3B9C8', { rough: 0.5 }));
-  const soil = kit.add(g, ball(1, 32), kit.mat('#5E8A5A', { rough: 0.95, coat: 0 }), { p: [0, y0, 0], s: [0.78, 0.16, 0.78] }); soil.castShadow = false;
-  const glassPts: [number, number][] = [[r, y0]]; for (let i = 0; i <= 20; i++) { const a = (i / 20) * (Math.PI / 2); glassPts.push([Math.cos(a) * r, wall + Math.sin(a) * (top - wall)]); }
-  const glass = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uO: { value: 0 } }, vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-w.xyz); gl_Position = projectionMatrix * w; }', fragmentShader: 'uniform float uO; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(normalize(vN), vV)), 2.6); float h = smoothstep(.955, .985, dot(reflect(-vV, normalize(vN)), normalize(vec3(-.55, .5, .7)))); gl_FragColor = vec4(mix(vec3(1.), vec3(.86, .93, .9), f), uO * (.05 + f * .42 + h * .55)); }' });
-  const dome = new THREE.Mesh(lathe(glassPts, 64), glass); dome.renderOrder = 4; g.add(dome); kit.add(g, ball(0.09), kit.mat('#F3B9C8'), { p: [0, top + 0.1, 0] });
-  // Pétales et feuilles : deux maillages instanciés pour tout le jardin.
-  const petal = (() => { const pts: number[] = [], id: number[] = [], nx = 6, ny = 8; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const v = j / ny, u = (i / nx - 0.5) * 2, w = Math.sin(Math.PI * Math.min(1, v * 0.86 + 0.1)) ** 0.75 * 0.36; pts.push(u * w, v, 0.2 * v * v - 0.16 * u * u * v + 0.02); } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; id.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); q.setIndex(id); q.computeVertexNormals(); return q; })();
-  const total = FLOWERS.reduce((a, f) => a + f.petals * 2, 0), petals = new THREE.InstancedMesh(petal, kit.mat('#FFFFFF', { double: true, rough: 0.6, coat: 0.1 }), total); petals.castShadow = true; petals.frustumCulled = false; g.add(petals);
-  const hearts = new THREE.InstancedMesh(ball(0.16, 14), kit.mat('#F4C65D', { rough: 0.7 }), FLOWERS.length); hearts.frustumCulled = false; g.add(hearts);
-  const hues = [['#E2628E', '#F59CB8'], ['#FFFFFF', '#FBD3DE'], ['#F08BAA', '#FFD9E3'], ['#C94A7A', '#EE88A8']], col = new THREE.Color(); let q0 = 0;
-  FLOWERS.forEach((f) => { for (let k = 0; k < f.petals * 2; k++) petals.setColorAt(q0++, col.set(hues[f.hue][k < f.petals ? 0 : 1])); });
-  const leaves = new THREE.InstancedMesh(petal, kit.mat('#3F7F57', { double: true, rough: 0.65 }), FLOWERS.length * 2); leaves.castShadow = true; leaves.frustumCulled = false; g.add(leaves);
-  const cone = kit.sub(), paper = cone.add(g, new THREE.CylinderGeometry(0.62, 0.1, 1.15, 40, 1, true), cone.mat('#F9C9D6', { double: true, rough: 0.8, coat: 0 }), { p: [0, -0.12, 0.2] }); const ribbon = cone.add(g, new THREE.TorusGeometry(0.255, 0.03, 10, 40), cone.mat('#C94A7A'), { p: [0, -0.36, 0.2], r: [Math.PI / 2, 0, 0] });
-  const st = FLOWERS.map(() => ({ open: 0, want: 0.12 })); let gather = 0, full = 0;
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), one = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1), face = new THREE.Vector3();
-  return wrap(kit, g, ({ m, g: k, dt, t, rig, ray: world, reduced }) => {
-    glass.uniforms.uO.value = m; ray.copy(world).applyMatrix4(inv.copy(rig.root).invert()); if (m <= 0) { st.forEach((s) => { s.open = 0; s.want = 0.12; }); full = 0; cues.bouquet = false; gather = 0; }
-    let all = true;
-    FLOWERS.forEach((f, i) => { const s = st[i]; if (input.over && input.zone === 'work' && m > 0.8 && ray.distanceSqToPoint(V.set(...f.p)) < 0.075) s.want = 1; if (k > 0.35 + i * 0.05 && i % 3 === 0) s.want = 1; if (reduced || cues.bouquet) s.want = 1; if (s.want < 1) all = false; s.open = damp(s.open, s.want * m, 2.6, dt); });
-    // Quand toutes les fleurs sont ouvertes, elles se rassemblent.
-    full = all && m > 0.9 ? full + dt : 0; if (full > 1.6) cues.bouquet = true;
-    gather = damp(gather, cues.bouquet && m > 0.5 ? 1 : 0, 2.2, dt); const gg = smooth(gather); cone.grow.value = ramp(gg, 0.45, 1); paper.visible = ribbon.visible = cone.grow.value > 0.01;
-    let n = 0, ln = 0;
-    FLOWERS.forEach((f, i) => {
-      const s = st[i], sway = reduced ? 0 : Math.sin(t * 0.9 + i * 1.7) * 0.02, b = mixP(f.p, f.bouquet, gg); pos.set(b[0] + sway, b[1] + (gg ? 0.05 * Math.sin(gg * Math.PI) : 0), b[2] + sway);
-      face.set(b[0] * 0.5, 0.35 + (b[1] - 0.2) * 0.25 + gg * 0.5, 1).normalize(); Q.setFromUnitVectors(up, face); const size = f.size * (0.35 + 0.75 * s.open) * m * (1 + gg * 0.12);
-      for (let ring = 0; ring < 2; ring++) for (let p = 0; p < f.petals; p++) { const a = ((p + ring * 0.5) / f.petals) * TAU, tilt = (1 - s.open) * 1.32 + (ring ? 0.62 : 0.2); Q2.setFromEuler(E.set(tilt, 0, 0, 'ZYX')); const Z = new THREE.Quaternion().setFromAxisAngle(up, a); M.compose(V.copy(up).applyQuaternion(Q).multiplyScalar(ring * 0.02).add(pos), Q.clone().multiply(Z).multiply(Q2), one.setScalar(Math.max(1e-4, size * (ring ? 0.68 : 1)))); petals.setMatrixAt(n++, M); }
-      M.compose(V.copy(up).applyQuaternion(Q).multiplyScalar(size * 0.12).add(pos), Q, one.setScalar(Math.max(1e-4, size * 1.05 * smooth(s.open)))); hearts.setMatrixAt(i, M);
-      for (const d of [-1, 1]) { const c = mixP(f.from, f.p, d < 0 ? 0.42 : 0.66); Q.setFromEuler(E.set(-0.5, d * 0.5, d * 1.05)); M.compose(V.set(...c), Q, one.setScalar(Math.max(1e-4, 0.24 * m * smooth(ramp(k, 0, 0.3)) * (1 - gg)))); leaves.setMatrixAt(ln++, M); }
-    });
-    petals.instanceMatrix.needsUpdate = hearts.instanceMatrix.needsUpdate = leaves.instanceMatrix.needsUpdate = true;
-  }, () => { glass.dispose(); dome.geometry.dispose(); petal.dispose(); petals.dispose(); hearts.dispose(); leaves.dispose(); });
 }
 
 /* ---------- Monde par défaut, pour tout nouveau projet ---------- */

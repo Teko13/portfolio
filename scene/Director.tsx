@@ -10,11 +10,12 @@ import { useEstimate } from '@/store/useEstimate';
 import { useStory } from '@/store/useStory';
 import { Line, rig, type Rig } from './lib/line';
 import { flowTime, type Ctx, type SceneObject } from './lib/matter';
-import { anchors, input, launch, sheet, spin, story } from './lib/runtime';
-import { mixCam, mixLook, type Cam, type Look } from './lib/story';
+import { anchors, cues, input, launch, sheet, spin, story } from './lib/runtime';
+import { isDark, mixCam, mixLook, type Cam, type Look } from './lib/story';
 import { bake, clamp, damp, lerp, ramp, smooth, smoother, type Baked, type V2, type V3 } from './lib/strokes';
 import { createApp, createBag, createBench, createChair, createCubes, createLighthouse, createPhones, createPlant, createShop, createWindow } from './objects/services';
-import { createCentauri, createDress, createGarden, createGeneric, createPassions, createPath, createSatellite, createSkills } from './objects/worlds';
+import { createAero, createAplomb, createCertiscan, createMinaude, createMue, createPersonne, createSillage } from './objects/projects';
+import { createCentauri, createGeneric, createPassions, createPath, createSatellite, createSkills } from './objects/worlds';
 import { createRocket } from './objects/rocket';
 import { createGate, createSky } from './objects/sky';
 import { shapeOf, signatureWidth, type ShapeCtx } from './shapes';
@@ -53,7 +54,7 @@ export function Director({ content }: { content: SiteContent }) {
 
   const make = (id: string): SceneObject | null => {
     const k = () => { const d = useDrawing.getState(); return { k: d.sketch, v: d.version }; };
-    if (id.startsWith('world:')) { const p = content.projects.find((q) => q.slug === id.slice(6)); return !p ? null : p.world.kind === 'centauri' ? createCentauri(mobile) : p.world.kind === 'nyrvanah' ? createDress(mobile) : p.world.kind === 'jardin' ? createGarden(mobile) : createGeneric(mobile, p, () => useStory.getState().other); }
+    if (id.startsWith('world:')) { const p = content.projects.find((q) => q.slug === id.slice(6)); return !p ? null : p.world.kind === 'generic' ? createGeneric(mobile, p, () => useStory.getState().other) : WORLDS[p.world.kind](mobile); }
     switch (id) {
       case 'window': return createWindow(mobile); case 'app': return createApp(mobile); case 'shop': return createShop(mobile); case 'bag': return createBag(mobile); case 'bench': return createBench(mobile); case 'phones': return createPhones(mobile);
       case 'chair': return createChair(mobile); case 'cubes': return createCubes(mobile); case 'lighthouse': return createLighthouse(mobile); case 'plant': return createPlant(mobile);
@@ -95,7 +96,7 @@ export function Director({ content }: { content: SiteContent }) {
     const f = story.frame; if (!f || !story.look || !story.cam) return;
     const { line, objects, shown } = world, dt = story.dt, t = story.time, reduced = story.reduced, s = state; flowTime.value = reduced ? 0 : t;
     const est = useEstimate.getState().sel; if (est !== s.selRef) { s.selRef = est; s.spec = describeRocket(est); }
-    const drawing = useDrawing.getState(), sc: ShapeCtx = { sketch: drawing.sketch, version: drawing.version, mobile, content, rocket: s.spec };
+    const drawing = useDrawing.getState(), sc: ShapeCtx = { sketch: drawing.sketch, version: drawing.version, mobile, content, rocket: s.spec, look: cues.look };
 
     /* 1. Vol : le décollage prend la main sur le défilement. */
     let look: Look = story.look, cam: Cam = story.cam; const past = story.rawScroll - (nav.positions.contact ?? 1e9);
@@ -138,7 +139,8 @@ export function Director({ content }: { content: SiteContent }) {
     const project = [f.from, f.to].find((x) => x.world);
     if (project?.world) {
       const el = document.getElementById(`ecran-${project.world}`), r = rig(`world:${project.world}`).bones[1];
-      if (el) { const b = el.getBoundingClientRect(), d = Math.min(7, dist * fit * 0.8), hh = half * d, x = ((b.left + b.width / 2) / size.width) * 2 - 1, y = 1 - ((b.top + b.height / 2) / size.height) * 2; v.set((x - cam.sx) * hh * aspect, (y - cam.sy) * hh, -d).applyMatrix4(camera.matrixWorld); r.compose(v, camera.quaternion, box.set(((b.width + 8) / size.width) * 2 * hh * aspect, ((b.height + 8) / size.height) * 2 * hh, 1)).premultiply(inv.copy(rig(`world:${project.world}`).root).invert()); }
+      // Sur mobile, le cadre reste sous l'objet quand la page repart : il ne remonte pas devant lui.
+      if (el) { const b = el.getBoundingClientRect(), up = mobile ? Math.max(0, -(el.closest('.sticky-panel')?.getBoundingClientRect().top ?? 0)) : 0, d = Math.min(7, dist * fit * 0.8), hh = half * d, x = ((b.left + b.width / 2) / size.width) * 2 - 1, y = 1 - ((b.top + up + b.height / 2) / size.height) * 2; v.set((x - cam.sx) * hh * aspect, (y - cam.sy) * hh, -d).applyMatrix4(camera.matrixWorld); r.compose(v, camera.quaternion, box.set(((b.width + 8) / size.width) * 2 * hh * aspect, ((b.height + 8) / size.height) * 2 * hh, 1)).premultiply(inv.copy(rig(`world:${project.world}`).root).invert()); }
     }
     objects.forEach((o, id) => {
       const w = wanted.get(id) ?? { m: 0, g: 0 }, cur = shown.get(id) ?? { m: 0, g: 0 };
@@ -172,7 +174,10 @@ export function Director({ content }: { content: SiteContent }) {
     scene.environmentIntensity = look.env; world.key.intensity = look.key * 1.75; world.hemi.intensity = 0.3 + look.env * 0.5;
     const night = look.stars > 0.4; const wm = world.wall.material as THREE.ShadowMaterial, fm = world.floor.material as THREE.ShadowMaterial; wm.opacity = look.wall * 0.2; fm.opacity = look.floor * (night ? 0.42 : 0.17); fm.color.set(night ? '#02040C' : '#1C2A66'); world.wall.visible = wm.opacity > 0.003; world.floor.visible = fm.opacity > 0.003 && launch.height < 0.5 && look.alt < 0.02; world.wall.position.z = look.wallZ;
     if (flying) s.drift += dt * Math.min(9, launch.height); world.sky.update(look.stars, look.alt, t, gl.getPixelRatio(), s.drift + look.alt * 5); world.sky.group.position.set(camera.position.x * 0.9, 0, 0);
-    const gate = world.gate; if (f.gate && !flying && story.blend.k > 0.85) { const c = f.gate.color, u = (gate.mesh.material as THREE.ShaderMaterial).uniforms; u.uC.value.setRGB(...([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as V3), THREE.LinearSRGBColorSpace); u.uF.value = 1 - smooth(ramp(f.gate.dive, 0.2, 0.8)); const D = camera.position.length(); gate.mesh.scale.setScalar(Math.max(0.0001, lerp(smoother(f.gate.grow), D * 0.985, f.gate.dive))); gate.mesh.visible = f.gate.grow > 0.01; } else gate.mesh.visible = false;
+    const gate = world.gate; if (f.gate && !flying && story.blend.k > 0.85) { const c = f.gate.color, u = (gate.mesh.material as THREE.ShaderMaterial).uniforms; u.uC.value.setRGB(...([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as V3), THREE.LinearSRGBColorSpace); u.uF.value = 1 - smooth(ramp(f.gate.dive, 0.2, 0.8)); const D = camera.position.length(); gate.mesh.scale.setScalar(Math.max(0.0001, lerp(smoother(f.gate.grow), D * 0.985, f.gate.dive))); gate.mesh.visible = f.gate.grow > 0.01;
+      const at = DISC.set(0, 0, 0).project(camera), H = size.height, sin = Math.min(0.9999, gate.mesh.scale.x / D);
+      story.disc = { x: ((at.x + 1) / 2) * size.width, y: ((1 - at.y) / 2) * H, r: (Math.tan(Math.asin(sin)) / Math.tan((camera.fov * Math.PI) / 360)) * (H / 2), dark: isDark(c) };
+    } else { gate.mesh.visible = false; story.disc = null; }
 
     /* 6. Préparer la suite par petites tranches, libérer ce qui est loin. */
     if (t - s.lastFar > 0.35 && !flying && story.blend.k >= 1) {
@@ -183,6 +188,8 @@ export function Director({ content }: { content: SiteContent }) {
   });
   return null;
 }
+const WORLDS = { centauri: createCentauri, aero: createAero, mue: createMue, minaude: createMinaude, sillage: createSillage, personne: createPersonne, aplomb: createAplomb, certiscan: createCertiscan };
+const DISC = new THREE.Vector3();
 const BUILDABLE = (id: string) => !['loop', 'gate', 'teko', 'signature'].includes(id);
 const sigs = new Map<boolean, ReturnType<typeof writeSignature>>();
 const signature = (mobile: boolean) => { let q = sigs.get(mobile); if (!q) sigs.set(mobile, (q = writeSignature(signatureWidth(mobile), 0.024, mobile))); return q; };

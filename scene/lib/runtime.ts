@@ -9,7 +9,7 @@ import { evaluate, isDark, mixCam, mixLook, type Cam, type Frame, type Look, typ
 export const input = { x: 0, y: 0, down: false, id: -1, captured: false, dx: 0, dy: 0, zone: '', tap: 0, over: false };
 export const spin = { yaw: 0, pitch: 0, vy: 0, vp: 0 };
 /** Gestes déclenchés par de vrais boutons (équivalents clavier des manipulations). */
-export const cues = { pulse: 0, twirl: 0, bouquet: false, jump: 0, tilt: 0 };
+export const cues = { pulse: 0, twirl: 0, jump: 0, tilt: 0, look: { mue: 0, personne: 0 } };
 export const launch = { t: -1, height: 0, hold: 0 };
 
 /** Points 3D suivis par des étiquettes HTML : x, y en pixels, o = opacité. */
@@ -18,6 +18,8 @@ export const anchors = new Map<string, { x: number; y: number; o: number }>();
 export const sheet = { cx: 0, cy: 0, unit: 1, perPx: 0.005 };
 
 export const story = {
+  /** La sphère de la plongée, en pixels : le menu adapte sa couleur mot par mot quand elle passe derrière. */
+  disc: null as { x: number; y: number; r: number; dark: boolean } | null,
   stations: [] as Station[], vh: 1, target: 0, u: 0, rawScroll: 0, dt: 0.016, time: 0, reduced: false, frame: null as Frame | null, look: null as Look | null, cam: null as Cam | null,
   /** Fondu entre deux états éloignés : ancre, défilement très rapide, sélection directe. */
   blend: { k: 1, dur: 1.15, cam: null as Cam | null, look: null as Look | null, id: 0 },

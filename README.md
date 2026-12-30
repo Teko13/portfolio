@@ -18,7 +18,7 @@ npm run dev
 | `npm run build` | version de production |
 | `npm start` | sert la version de production |
 | `npm run typecheck` | vérification TypeScript stricte |
-| `npm test` | tests : calcul du prix, géométrie de la ligne, récit, contact |
+| `npm test` | tests : calcul du prix, géométrie de la ligne, récit, projets, contact |
 
 ## Variables d'environnement
 
@@ -34,10 +34,11 @@ npm run dev
 
 - **Textes, services, projets, compétences, coordonnées** : `config/content.ts`
 - **Prix, délais, options** : `config/pricing.ts`. Le calcul est dans `lib/estimate.ts` et reprend celui de l'ancien site.
-- **Projets** : ceux de `config/content.ts` (Centauri, Nyrvanah, Jardin Enchanté) ont chacun leur monde et s'affichent toujours. S'ils existent aussi dans le CMS, celui-ci met à jour leurs liens et leurs images.
-- **Tous les autres projets du CMS** apparaissent d'eux-mêmes dans le monde « Et aussi », dans l'ordre du CMS, sans toucher au code. La page se met à jour au plus tard une heure après.
-- **Donner son propre monde à un projet** : l'ajouter à `projects` dans `config/content.ts` avec le même titre que dans le CMS, puis choisir sa couleur (`world.background`, `world.accent`) et son objet (`knot`, `gem` ou `stack`).
-- **Médias** : une image ou une vidéo retirée du stockage laisse place à une illustration. Les vidéos `.mov` ou de plus de 12 Mo sont ignorées, car elles ralentiraient la page.
+- **Projets** : la base du CMS est la seule référence. Un projet ajouté, retiré, renommé ou déplacé là-bas l'est aussi ici, au plus tard une heure après. `config/content.ts` ne garde que le monde de chaque projet (couleurs, objet, geste) et une copie des textes, affichée seulement si le CMS est injoignable.
+- **Relier un projet à son monde** : c'est automatique, par son titre ou par l'adresse de son site.
+- **Nouveau projet** : sans rien toucher, il reçoit un monde par défaut. À partir de deux, ils partagent le monde « Et aussi ».
+- **Donner son propre monde à un nouveau projet** : l'ajouter à `projects` dans `config/content.ts` avec le même titre que dans le CMS, puis choisir ses couleurs (`world.background`, `world.accent`, `world.ink`) et un objet prêt à l'emploi (`kind: 'generic'` avec `object` : `knot`, `gem` ou `stack`). Pour un objet sur mesure : un tracé dans `scene/shapes/projects.ts`, sa matière dans `scene/objects/projects.ts`, puis une ligne dans `scene/shapes/index.ts`, `scene/Director.tsx` et la table `VIEW` de `scene/lib/story.ts`.
+- **Médias** : une image ou une vidéo retirée du stockage laisse place à une illustration. Les vidéos `.mov` ou de plus de 12 Mo sont ignorées, car elles ralentiraient la page. À leur place, `public/projets/` contient un extrait léger de sept d'entre elles. Un extrait sert tant que la vidéo du CMS est celle dont il vient (`clipOf`) ; dès qu'elle est remplacée, la nouvelle est utilisée.
 
 ## Comment c'est construit
 
@@ -54,6 +55,7 @@ store/        dessin, estimation, étapes
 
 - **La ligne** garde toujours le même nombre de points (1024, 512 sur mobile). Chaque dessin les replace, aucun ne la coupe.
 - **Le récit** est une fonction pure de la position de défilement (`scene/lib/story.ts`) : remonter la page donne exactement le même état.
+- **Les vêtements de Personne** (`public/projets/tenues.bin`) viennent du dépôt « personne », allégés. Fichier gzip, petit-boutiste : la longueur de l'en-tête (4 octets), un en-tête JSON `[nom, sommets, indices]` par pièce, puis pour chaque pièce les x, les y, les z et les indices en écarts sur 16 bits, un octet d'ombre par sommet, et un octet de complément si besoin. Leurs contours sont dans `scene/shapes/outfits.json`.
 - **La fusée** est décrite uniquement par les choix de l'estimateur (`lib/rocket.ts`).
 - **Le dessin du visiteur** reste dans `sessionStorage`. Il ne part que si la case « Joindre mon gribouillis » est cochée.
 

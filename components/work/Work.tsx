@@ -3,15 +3,17 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import type { Project, SiteContent } from '@/config/content';
 import { Stage } from '@/components/ui/Stage';
+import { goToStation, goToY, nav } from '@/lib/navigate';
 import { cues } from '@/scene/lib/runtime';
 import { useStory } from '@/store/useStory';
 
 export default function Work({ content }: { content: SiteContent }) {
   return (
     <section id="work" className="work" tabIndex={-1} aria-labelledby="t-work">
-      <header className="work-head" data-mark="head" data-panel="-2,0.06"><h2 id="t-work">Projets réalisés</h2><p className="lead">Chaque projet est un monde. Entre, touche, puis va voir le vrai site.</p></header>
-      {content.projects.map((p) => (
-        <article key={p.slug} data-mark="work" className="world" aria-labelledby={`p-${p.slug}`} style={{ '--accent': p.world.accent } as React.CSSProperties}>
+      <header className="work-head" data-mark="head" data-panel="-2,0.06"><div><h2 id="t-work">Projets réalisés</h2><p className="lead">Chaque projet est un monde. Entre, touche, puis va voir le vrai site.</p>
+        <nav aria-label="Aller à un projet"><ul className="jump">{content.projects.map((p) => <li key={p.slug}><Hop to={p}>{p.title}</Hop></li>)}</ul></nav></div></header>
+      {content.projects.map((p, i, all) => (
+        <article key={p.slug} id={`projet-${p.slug}`} tabIndex={-1} data-mark="work" className="world" aria-labelledby={`p-${p.slug}`} style={{ '--accent': p.world.accent } as React.CSSProperties}>
           <div className="sticky-panel two" data-panel="-0.12,0.8">
             <div className="copy">
               {p.items ? <Others project={p} items={p.items} /> : <>
@@ -21,9 +23,10 @@ export default function Work({ content }: { content: SiteContent }) {
               {p.tags.length ? <p className="tech">{p.tags.join(', ')}</p> : null}
               <Links project={p} />
               </>}
+              <p className="hop">{all[i + 1] ? <Hop to={all[i + 1]}>Projet suivant : {all[i + 1].title}</Hop> : null}<a href="#work" onClick={(e) => { e.preventDefault(); goToY(nav.positions.head ?? 0, 'work'); }}>Tous les projets</a></p>
             </div>
             <Stage zone="work" shape={`world:${p.slug}`} content={content}>
-              <div className="play only-3d"><p>{p.play.hint}</p><button type="button" className="tool" onClick={() => { if (p.world.kind === 'centauri') cues.pulse++; else if (p.world.kind === 'jardin') cues.bouquet = !cues.bouquet; else if (p.items) useStory.setState((s) => ({ other: (s.other + 1) % p.items!.length })); else cues.twirl++; }}>{p.play.button}</button></div>
+              <div className="play only-3d"><p>{p.play.hint}</p><button type="button" className="tool" onClick={() => { if (p.world.kind === 'centauri') cues.pulse++; else if (p.world.kind === 'mue' || p.world.kind === 'personne') cues.look[p.world.kind]++; else if (p.items) useStory.setState((s) => ({ other: (s.other + 1) % p.items!.length })); else cues.twirl++; }}>{p.play.button}</button></div>
             </Stage>
           </div>
         </article>
@@ -31,6 +34,9 @@ export default function Work({ content }: { content: SiteContent }) {
     </section>
   );
 }
+
+/** Accès direct à un projet : la ligne se redessine jusqu'à lui. */
+const Hop = ({ to, children }: { to: Project; children: React.ReactNode }) => <a href={`#projet-${to.slug}`} onClick={(e) => { if (goToStation(`world:${to.slug}`, `projet-${to.slug}`)) e.preventDefault(); }}>{children}</a>;
 
 const Links = ({ project: p }: { project: Project }) => (
   <div className="row">
@@ -60,10 +66,11 @@ function Others({ project: p, items }: { project: Project; items: Project[] }) {
 
 /** Le vrai site, sur l'écran tracé par la ligne. Un média absent laisse place à une illustration. */
 function Screen({ project: p, id = p.slug }: { project: Project; id?: string }) {
-  const ref = useRef<HTMLElement>(null), video = useRef<HTMLVideoElement>(null), [img, setImg] = useState(!!p.image), [vid, setVid] = useState<'off' | 'ready' | 'on' | 'failed'>('off'), [paused, setPaused] = useState(false), reduced = useStory((s) => s.reduced);
+  const ref = useRef<HTMLElement>(null), video = useRef<HTMLVideoElement>(null), [img, setImg] = useState(!!p.image), [vid, setVid] = useState<'off' | 'ready' | 'on' | 'failed'>('off'), [paused, setPaused] = useState(false), reduced = useStory((s) => s.reduced), started = vid !== 'off';
   useEffect(() => {
-    const el = ref.current!; const io = new IntersectionObserver(([e]) => { const v = video.current; if (!v || !p.video) return; if (e.isIntersecting && !paused && !reduced) { setVid((s) => (s === 'off' ? 'ready' : s)); v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.6 }); io.observe(el); return () => io.disconnect();
-  }, [p.video, paused, reduced]);
+    // La vidéo n'est demandée qu'une fois l'écran bien en vue ; elle se lit dès que sa source est posée.
+    const el = ref.current!; const io = new IntersectionObserver(([e]) => { const v = video.current; if (!v || !p.video) return; if (!e.isIntersecting || paused || reduced) v.pause(); else if (started) v.play().catch(() => {}); else setVid('ready'); }, { threshold: 0.6 }); io.observe(el); return () => io.disconnect();
+  }, [p.video, paused, reduced, started]);
   return (
     <figure ref={ref} id={`ecran-${id}`} className="screen">
       {!img ? <Illustration title={p.title} accent={p.world.accent} dark={p.world.dark} /> : null}

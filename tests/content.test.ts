@@ -12,19 +12,36 @@ const cms = (data: Record<string, unknown[]>, media: (u: string) => { status: nu
 afterEach(() => vi.unstubAllGlobals());
 
 describe('contenu et CMS', () => {
-  it('garde les trois mondes et range les autres projets du CMS dans le monde partagé', async () => {
-    cms({ projets: [row(2, 'MUE'), row(1, 'Centauri'), row(3, 'Sillage')] });
+  it('suit la liste et l’ordre du CMS : un projet retiré là-bas disparaît ici', async () => {
+    cms({ projets: [row(3, 'MUE'), row(1, 'CertiScan'), row(2, 'Sillage')] });
     const { projects } = await getContent();
-    expect(projects.map((p) => p.slug)).toEqual(['centauri', 'nyrvanah', 'jardin-enchante', 'autres-projets']);
-    expect(projects[0].url).toBe('https://1.example.com');
-    expect(projects[3].items!.map((p) => p.title)).toEqual(['MUE', 'Sillage']);
-    expect(projects[3].items![0]).toMatchObject({ text: 'Un site pour une marque.', source: 'https://github.com/x/2' });
+    expect(projects.map((p) => p.slug)).toEqual(['certiscan', 'sillage', 'mue']);
+    expect(projects.map((p) => p.world.kind)).toEqual(['certiscan', 'sillage', 'mue']);
+    expect(projects[2]).toMatchObject({ title: 'MUE', text: 'Un site pour une marque.', url: 'https://3.example.com', source: 'https://github.com/x/3' });
   });
-  it('écarte un média disparu, une vidéo .mov et une vidéo trop lourde', async () => {
-    cms({ projets: [row(1, 'Centauri', { video_url: 'https://media.example.com/v.mov' }), row(2, 'Nyrvanah', { video_url: 'https://media.example.com/big.mp4' }), row(3, 'Jardin Enchanté', { image_url: 'https://media.example.com/gone.png', video_url: 'https://media.example.com/ok.mp4' })] },
-      (u) => (u.endsWith('gone.png') ? { status: 400 } : u.endsWith('.mov') ? { status: 200, type: 'video/quicktime' } : u.endsWith('big.mp4') ? { status: 200, type: 'video/mp4', size: 3e7 } : { status: 200, type: 'video/mp4' }));
-    const [a, b, c] = (await getContent()).projects;
-    expect([a.video, b.video, c.image]).toEqual([undefined, undefined, undefined]); expect(c.video).toBe('https://media.example.com/ok.mp4');
+  it('donne le monde par défaut à un nouveau projet, et un monde partagé à plusieurs', async () => {
+    cms({ projets: [row(1, 'Tout neuf'), row(2, 'Aplomb')] });
+    expect((await getContent()).projects.map((p) => [p.slug, p.world.kind])).toEqual([['tout-neuf', 'generic'], ['aplomb', 'aplomb']]);
+    cms({ projets: [row(1, 'Tout neuf'), row(2, 'Aplomb'), row(3, 'Autre')] });
+    const { projects } = await getContent();
+    expect(projects.map((p) => p.slug)).toEqual(['aplomb', 'autres-projets']); expect(projects[1].items!.map((p) => p.title)).toEqual(['Tout neuf', 'Autre']);
+  });
+  it('reconnaît un projet renommé à son adresse', async () => {
+    cms({ projets: [row(1, 'Aplomb Construction', { acces_url: 'https://aplomb-build.vercel.app/accueil' })] });
+    expect((await getContent()).projects[0]).toMatchObject({ slug: 'aplomb', title: 'Aplomb Construction', world: { kind: 'aplomb' } });
+  });
+  it('raccourcit une longue description à son début', async () => {
+    cms({ projets: [row(1, 'Centauri', { description: "Plateforme SaaS d'orchestration d'IA générative : un studio unique pour créer du texte, des images, des vidéos et de l'audio avec les meilleurs modèles du marché. Suite." })] });
+    expect((await getContent()).projects[0].text).toBe("Plateforme SaaS d'orchestration d'IA générative.");
+  });
+  it('garde l’extrait léger tant que la vidéo du CMS est la même, sinon prend la nouvelle si elle est utilisable', async () => {
+    const mue = CONTENT.projects.find((p) => p.slug === 'mue')!, films = (v: string) => cms({ projets: [row(1, 'MUE', { video_url: `https://media.example.com/${v}` })] }, (u) => (u.endsWith('.mov') ? { status: 200, type: 'video/quicktime' } : u.endsWith('big.mp4') ? { status: 200, type: 'video/mp4', size: 3e7 } : { status: 200, type: 'video/mp4' })), film = async () => (await getContent()).projects[0].video;
+    films(`${mue.clipOf}.mov`); expect(await film()).toBe('/projets/mue.mp4');
+    films('ok.mp4'); expect(await film()).toBe('https://media.example.com/ok.mp4');
+    films('autre.mov'); expect(await film()).toBeUndefined(); films('big.mp4'); expect(await film()).toBeUndefined();
+  });
+  it('écarte une image disparue', async () => {
+    cms({ projets: [row(1, 'Centauri')] }, () => ({ status: 400 })); expect((await getContent()).projects[0].image).toBeUndefined();
   });
   it("corrige une année saisie « 0022 » et range le parcours dans l'ordre", async () => {
     cms({ parcours: [{ obtenu_en: '2024-05-15T00:00:00+00:00', titre: 'B', ecole: 'E' }, { obtenu_en: '0022-11-30T00:00:00+00:00', titre: 'A', ecole: 'E', diplome_pdf_url: 'https://media.example.com/a.pdf' }] });
@@ -34,6 +51,6 @@ describe('contenu et CMS', () => {
   it('reste complet quand le CMS ne répond pas', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('hors ligne'); }));
     const c = await getContent();
-    expect(c.projects).toHaveLength(3); expect(c.services).toHaveLength(8); expect(c.diplomas).toHaveLength(2);
+    expect(c.projects.map((p) => p.world.kind)).toEqual(['centauri', 'aero', 'mue', 'minaude', 'sillage', 'personne', 'aplomb', 'certiscan']); expect(c.services).toHaveLength(8); expect(c.diplomas).toHaveLength(2);
   });
 });
