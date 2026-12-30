@@ -1,14 +1,13 @@
 import type { TypeId } from './pricing';
 
 /**
- * Tout le contenu éditorial du site, derrière une seule interface (SiteContent).
+ * Mise en scène du contenu, et sa copie de secours.
  *
- * Au rendu, lib/content.ts interroge d'abord le CMS existant (celui qui lit
- * Supabase) et complète avec ce fichier. Si le CMS ne répond pas, ce fichier
- * suffit. Les composants ne connaissent que SiteContent.
- *
- * Projets : le CMS décide de la liste, de l'ordre, des textes et des liens. Ce
- * fichier n'y ajoute que le monde 3D de chacun, reconnu à son titre ou à son site.
+ * Les services, les compétences, les projets et le parcours viennent du CMS (celui qui
+ * lit Supabase) : lib/content.ts les demande à chaque nouveau rendu. Ce fichier n'y
+ * ajoute que ce que la base ne connaît pas (objets 3D, mondes, gestes). Les textes qui
+ * s'y trouvent ne servent que si le CMS est injoignable. Les composants ne connaissent
+ * que SiteContent.
  */
 export type ServiceObject = 'shop' | 'bag' | 'bench' | 'phones' | 'chair' | 'cubes' | 'lighthouse' | 'plant' | 'window';
 export type WorldKind = 'centauri' | 'aero' | 'mue' | 'minaude' | 'sillage' | 'personne' | 'aplomb' | 'certiscan' | 'generic';
@@ -33,7 +32,8 @@ export interface Diploma { year: string; title: string; school: string; url?: st
 export interface SkillStar { name: string; services: string[] }
 export interface Skill { slug: string; title: string; text: string; figure: 'browser' | 'phone' | 'blocks' | 'database' | 'shield' | 'pencil'; stars: SkillStar[] }
 export interface SiteContent {
-  available: boolean; services: Service[]; projects: Project[]; diplomas: Diploma[]; skills: Skill[];
+  available: boolean; /** Le CMS n'a pas répondu : c'est la copie de secours qui s'affiche. */ backup: boolean;
+  services: Service[]; projects: Project[]; diplomas: Diploma[]; skills: Skill[];
 }
 
 export const SITE = {
@@ -56,7 +56,7 @@ const MEDIA = 'https://jhyipwupiwacqjrczsna.supabase.co/storage/v1/object/public
 const S = { vitrine: 'site-vitrine', shop: 'e-commerce', app: 'application-web-sur-mesure', mobile: 'application-mobile', redo: 'refonte-optimisation', wp: 'integration-wordpress', seo: 'seo-technique', care: 'maintenance-hebergement' };
 
 export const CONTENT: SiteContent = {
-  available: SITE.available,
+  available: SITE.available, backup: false,
   services: [
     { slug: S.vitrine, title: 'Site vitrine', object: 'shop', estimate: 'vitrine', text: 'Un site clair et rapide pour présenter ton activité.', tags: ['Next.js', 'WordPress'] },
     { slug: S.shop, title: 'E-commerce', object: 'bag', estimate: 'ecommerce', text: 'Une boutique en ligne pour vendre tes produits, avec paiement sécurisé et gestion des commandes.', tags: ['WooCommerce', 'Next.js', 'Stripe'] },
@@ -149,12 +149,24 @@ export const CONTENT: SiteContent = {
   ],
 };
 
-/** Monde par défaut d'un projet ajouté depuis l'administration. */
-export const DEFAULT_WORLD: Project['world'] = { kind: 'generic', background: '#E9ECF8', accent: '#5546C0', dark: false, object: 'knot' };
-/** Quand plusieurs projets du CMS n'ont pas encore leur monde, ils se partagent celui-ci : une spirale d'écrans. */
+/** Mondes génériques des projets qui n'ont pas encore le leur, dans l'ordre où ils se présentent. */
+export const DEFAULT_WORLDS: Project['world'][] = [
+  { kind: 'generic', background: '#E9ECF8', accent: '#5546C0', dark: false, object: 'knot' },
+  { kind: 'generic', background: '#F8EBE6', accent: '#B3442E', dark: false, object: 'gem' },
+  { kind: 'generic', background: '#E4F0EE', accent: '#1F6F66', dark: false, object: 'stack' },
+];
+/** Au-delà de trois projets sans monde dédié, ils se partagent celui-ci : une spirale d'écrans. */
 export const SHARED: Omit<Project, 'items'> = {
   slug: 'autres-projets', title: 'Et aussi', text: 'D’autres sites que j’ai conçus et mis en ligne.', tags: [],
   world: { kind: 'generic', background: '#E9ECF8', accent: '#5546C0', dark: false, object: 'spiral' },
   play: { hint: 'Fais tourner la spirale, ou choisis un projet.', button: 'Projet suivant' },
 };
 export const DEFAULT_PLAY: Project['play'] = { hint: 'Fais tourner l’objet.', button: 'Faire tourner' };
+
+/** Illustration choisie dans l'administration (table `scenes`) → objet 3D, pour un service que ce fichier ne connaît pas. */
+export const OBJECT_OF: Record<string, ServiceObject> = {
+  'faaa8682-5a7b-429c-8346-755790636bbb': 'shop', 'ceafe2b8-d9ee-48c7-b4dd-d44ecfb2a29d': 'bag', '2ec55fce-cb3c-41d8-9836-57a3278b1231': 'bench', 'a032269a-ec4d-475a-aa1c-0ceaada51fa8': 'phones',
+  '9e2140dd-60ed-491b-8383-e0db56b0f4ee': 'chair', '537ac448-dadd-4336-975b-db11b2cc3250': 'lighthouse', 'ce1e13ea-419b-41d9-a82c-a45fab43bc3a': 'plant', '6713e414-6b02-4160-8980-59e701722a23': 'cubes',
+};
+/** Titre d'une compétence → figure de sa constellation. La première règle qui convient l'emporte. */
+export const FIGURE_OF: [RegExp, Skill['figure']][] = [[/mobile/i, 'phone'], [/cms|wordpress|no.?code/i, 'blocks'], [/donn[ée]e|\bapis?\b|sql|back/i, 'database'], [/s[ée]curit|perf|devops|test/i, 'shield'], [/\bui\b|\bux\b|design|responsive/i, 'pencil']];

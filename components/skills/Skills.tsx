@@ -8,7 +8,7 @@ import { story } from '@/scene/lib/runtime';
 import { useStory } from '@/store/useStory';
 
 export default function Skills({ content }: { content: SiteContent }) {
-  const now = useStory((s) => s.skill), dialog = useRef<HTMLDialogElement>(null), [star, setStar] = useState<string | null>(null), cur = content.skills[now];
+  const now = useStory((s) => s.skill), dialog = useRef<HTMLDialogElement>(null), [star, setStar] = useState<string | null>(null), cur = content.skills[now] ?? content.skills[0];
   const pick = (i: number) => { skillPin.y = story.rawScroll; useStory.getState().set({ skill: i }); setStar(null); };
   const lit = useMemo(() => { const on = star ? cur.stars.find((s) => s.name === star)?.services ?? [] : cur.stars.flatMap((s) => s.services); return new Set(on); }, [star, cur]);
   return (
@@ -28,12 +28,12 @@ export default function Skills({ content }: { content: SiteContent }) {
                 </li>
               ))}
             </ul>
-            <p className="note used">{star ? <><b>{star}</b> sert à&nbsp;:</> : 'Utile pour :'}</p>
+            <p className="note used">{lit.size ? (star ? <><b>{star}</b> sert à&nbsp;:</> : 'Utile pour :') : 'Mes services :'}</p>
             <ul className="lit">{content.services.map((s) => <li key={s.slug}><button type="button" data-lit={lit.has(s.slug) ? '1' : '0'} onClick={() => goToStation(`svc:${s.slug}`)}>{s.title}</button></li>)}</ul>
             <button type="button" className="btn btn-small" onClick={() => dialog.current?.showModal()}>Tout voir</button>
           </div>
           <Stage zone="skills" shape="skills" content={content} />
-          <div className="anchors" aria-hidden="true">{content.skills.flatMap((s) => s.stars.map((x) => <span key={`${s.slug}:${x.name}`} data-anchor={`${s.slug}:${x.name}`} className="anchor" data-hot={star === x.name && s === cur ? '1' : '0'} onMouseEnter={() => setStar(x.name)} onMouseLeave={() => setStar(null)}><b>{x.name}</b></span>))}</div>
+          <div className="anchors" aria-hidden="true">{content.skills.flatMap((s) => s.stars.map((x, j) => <span key={`${s.slug}:${x.name}`} data-anchor={`${s.slug}:${x.name}`} className="anchor anchor-star" data-hot={star === x.name && s === cur ? '1' : '0'} data-lead={!star && !j ? '1' : undefined} onMouseEnter={() => setStar(x.name)} onMouseLeave={() => setStar(null)}><b>{x.name}</b></span>))}</div>
         </div>
       </div>
       <dialog ref={dialog} className="all" aria-labelledby="t-all" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}>

@@ -3,7 +3,7 @@ import type { Project } from '@/config/content';
 import { clamp, damp, rand, ramp, smooth, smoother, TAU, type V3 } from '../lib/strokes';
 import { ball, cyl, extrude, HUE, Kit, lathe, mixP, outline, rbox, slab, strokesGeometry, tube, type Ctx, type SceneObject } from '../lib/matter';
 import { anchors, cues, input, spin } from '../lib/runtime';
-import { FIGURES, GEM, KNOT, NET, PAD_BTN, PAD_OUT, PASSION_AT, PASSION_R, PLANETS, SAT, SPIRAL, STACK, skillSlot, type Figure } from '../shapes/worlds';
+import { FIGURES, GEM, KNOT, NET, PAD_BTN, PAD_OUT, PASSION_AT, PASSION_R, PLANETS, SAT, SPIRAL, STACK, MAX_SKILLS, skillSlot, starSlots, type Figure } from '../shapes/worlds';
 import { placeSketch, type Sketch } from '../shapes/sketch';
 
 const P = HUE.porcelain, N = HUE.navy, I = HUE.indigo, S = HUE.shade, L = HUE.lilac;
@@ -104,7 +104,7 @@ export function createPath(mobile: boolean, nodes: V3[], ids: string[], px: (v: 
 /* ---------- Constellations ---------- */
 export function createSkills(mobile: boolean, skills: { slug: string; figure: Figure; stars: { name: string }[] }[], active: () => number, px: (v: THREE.Vector3) => { x: number; y: number }): SceneObject {
   const kit = new Kit(mobile), g = new THREE.Group(), named = kit.mat('#FFFFFF', { emissive: '#C9C2FF', glow: 0.9 }), dim = kit.mat('#A79BEA', { emissive: '#A79BEA', glow: 0.35 });
-  const groups = skills.map((s, i) => { const o = new THREE.Group(), f = FIGURES[s.figure]; g.add(o); const stars = s.stars.map((st, j) => ({ o: kit.add(o, ball(0.036, 16), named, { p: f.nodes[j % f.nodes.length] }), key: `${s.slug}:${st.name}`, p: f.nodes[j % f.nodes.length] })); f.dots.forEach((p) => kit.add(o, ball(0.014, 10), dim, { p })); o.traverse((c) => { c.castShadow = false; }); return { o, stars, slot: skillSlot(i, mobile), k: 0 }; });
+  const groups = skills.slice(0, MAX_SKILLS).map((s, i) => { const o = new THREE.Group(), f = FIGURES[s.figure], at = starSlots(s.figure); g.add(o); const stars = s.stars.slice(0, at.length).map((st, j) => ({ o: kit.add(o, ball(0.036, 16), named, { p: at[j] }), key: `${s.slug}:${st.name}`, p: at[j] })); f.dots.forEach((p) => kit.add(o, ball(0.014, 10), dim, { p })); o.traverse((c) => { c.castShadow = false; }); return { o, stars, slot: skillSlot(i, mobile, skills.length), k: 0 }; });
   return wrap(kit, g, ({ m, t, dt, rig, reduced }) => {
     const now = active();
     groups.forEach((q, i) => {

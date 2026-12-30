@@ -1,18 +1,12 @@
-import Experience from '@/components/Experience';
-import About from '@/components/about/About';
-import Contact from '@/components/contact/Contact';
-import Estimator from '@/components/estimator/Estimator';
-import Footer from '@/components/footer/Footer';
-import Deploy from '@/components/hero/Deploy';
-import Hero from '@/components/hero/Hero';
-import Services from '@/components/services/Services';
-import Skills from '@/components/skills/Skills';
-import Nav from '@/components/ui/Nav';
-import Work from '@/components/work/Work';
+import SitePage from '@/components/Site';
 import { SITE, type SiteContent } from '@/config/content';
 import { getContent } from '@/lib/content';
 
-export const revalidate = 3600;
+/** Au plus une minute après une modification dans l'administration, la visite suivante déclenche une nouvelle page. */
+export const revalidate = 60;
+export const maxDuration = 30;
+/** À la construction, la copie de secours vaut mieux que rien. Ensuite, une panne du CMS laisse en ligne la dernière page réussie. */
+const strict = () => process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build';
 
 function jsonLd(c: SiteContent) {
   const person = { '@type': 'Person', '@id': `${SITE.url}#personne`, name: SITE.fullName, alternateName: SITE.name, url: SITE.url, jobTitle: 'Développeur web et mobile freelance', email: `mailto:${SITE.email}`, telephone: SITE.phone, sameAs: [SITE.github, SITE.linkedin], knowsAbout: [...new Set(c.skills.flatMap((s) => s.stars.map((x) => x.name)))], hasCredential: c.diplomas.map((d) => ({ '@type': 'EducationalOccupationalCredential', name: d.title, dateCreated: d.year, recognizedBy: { '@type': 'Organization', name: d.school } })) };
@@ -21,24 +15,12 @@ function jsonLd(c: SiteContent) {
 }
 
 export default async function Page() {
-  const content = await getContent(), demo = !process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID;
+  const content = await getContent({ strict: strict() }), demo = !process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID;
   return (
     <>
       <a className="skip" href="#work">Aller aux projets</a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(content) }} />
-      <Nav content={content} />
-      <main id="contenu">
-        <Hero available={content.available} />
-        <Deploy content={content} />
-        <Services content={content} />
-        <Work content={content} />
-        <About content={content} />
-        <Skills content={content} />
-        <Estimator content={content} />
-        <Contact content={content} demo={demo} />
-        <Footer content={content} year={new Date().getFullYear()} />
-      </main>
-      <Experience content={content} />
+      <SitePage content={content} demo={demo} year={new Date().getFullYear()} />
     </>
   );
 }

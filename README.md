@@ -27,26 +27,44 @@ npm run dev
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | pour recevoir les messages | mêmes clés que l'ancien site. Sans elles, le formulaire passe en mode démonstration et l'annonce clairement |
 | `NEXT_PUBLIC_SITE_URL` | conseillé | adresse publique, pour le partage et le plan du site |
 | `CMS_API_URL` | non | adresse du CMS, par défaut celle de l'ancien site |
-| `CMS_DISABLED=1` | non | n'interroge pas le CMS |
-| `CMS_TEXTS=1` | non | donne la priorité aux textes du CMS sur `config/content.ts` |
+| `CMS_DISABLED=1` | non | n'interroge pas le CMS, affiche la copie de secours |
 
-## Où changer quoi
+## Ce qui est dynamique, ce qui est en dur
 
-- **Textes, services, projets, compétences, coordonnées** : `config/content.ts`
-- **Prix, délais, options** : `config/pricing.ts`. Le calcul est dans `lib/estimate.ts` et reprend celui de l'ancien site.
-- **Projets** : la base du CMS est la seule référence. Un projet ajouté, retiré, renommé ou déplacé là-bas l'est aussi ici, au plus tard une heure après. `config/content.ts` ne garde que le monde de chaque projet (couleurs, objet, geste) et une copie des textes, affichée seulement si le CMS est injoignable.
-- **Relier un projet à son monde** : c'est automatique, par son titre ou par l'adresse de son site.
-- **Nouveau projet** : sans rien toucher, il reçoit un monde par défaut. À partir de deux, ils partagent le monde « Et aussi ».
-- **Donner son propre monde à un nouveau projet** : l'ajouter à `projects` dans `config/content.ts` avec le même titre que dans le CMS, puis choisir ses couleurs (`world.background`, `world.accent`, `world.ink`) et un objet prêt à l'emploi (`kind: 'generic'` avec `object` : `knot`, `gem` ou `stack`). Pour un objet sur mesure : un tracé dans `scene/shapes/projects.ts`, sa matière dans `scene/objects/projects.ts`, puis une ligne dans `scene/shapes/index.ts`, `scene/Director.tsx` et la table `VIEW` de `scene/lib/story.ts`.
+| Partie | Source |
+| --- | --- |
+| Services : liste, ordre, textes, technos, lien avec l'estimateur | CMS, table `services` |
+| Compétences : liste, ordre, textes, technos (dernière ligne « Stack : … ») | CMS, table `competences` |
+| Projets : liste, ordre, textes, liens, image, vidéo | CMS, table `projets` |
+| Parcours : année, titre, école, PDF | CMS, table `parcours` |
+| Objets 3D, mondes des projets, gestes | en dur : `config/content.ts` et `scene/` |
+| Accueil, profil, passions, coordonnées | en dur : `config/content.ts` et `components/` |
+| Prix, délais, options | en dur : `config/pricing.ts`, calcul dans `lib/estimate.ts` |
+
+Une modification dans l'administration apparaît au bout d'une minute environ : la première visite après ce délai fabrique la nouvelle page, la suivante la reçoit.
+
+### Si la base ne répond pas
+
+- **Site déjà en ligne** : la dernière page réussie reste servie, et chaque demande suivante réessaie. Le visiteur ne voit rien.
+- **Base coupée pendant une mise en ligne** : la page sort avec la copie de `config/content.ts`. Le navigateur demande alors les vraies données à `/api/contenu`. Un petit trait animé l'indique sous la liste des projets, puis la page se met à jour sans déplacer le visiteur.
+- **Toujours rien** : la copie reste, avec une phrase qui le dit.
+- **Image de projet lente ou absente** : un site se dessine à la ligne en attendant, et reste s'il n'y a pas d'image.
+
+### Projets et mondes
+
+- **Relier un projet à son monde** : automatique, par son titre ou par l'adresse de son site.
+- **Projet sans monde** : il reçoit un monde générique, à sa place dans la liste. Il y en a trois, différents. Au-delà de trois projets dans ce cas, ils partagent la spirale d'écrans « Et aussi ».
+- **Donner son propre monde à un projet** : l'ajouter à `projects` dans `config/content.ts` avec le même titre que dans le CMS et ses couleurs (`world`). L'objet sur mesure demande un tracé dans `scene/shapes/projects.ts`, sa matière dans `scene/objects/projects.ts`, puis une ligne dans `scene/shapes/index.ts`, `scene/Director.tsx` et la table `VIEW` de `scene/lib/story.ts`.
+- **Service ou compétence inconnus** : l'objet vient de l'illustration choisie dans l'administration (`OBJECT_OF`), la constellation des mots du titre (`FIGURE_OF`).
 - **Médias** : une image ou une vidéo retirée du stockage laisse place à une illustration. Les vidéos `.mov` ou de plus de 12 Mo sont ignorées, car elles ralentiraient la page. À leur place, `public/projets/` contient un extrait léger de sept d'entre elles. Un extrait sert tant que la vidéo du CMS est celle dont il vient (`clipOf`) ; dès qu'elle est remplacée, la nouvelle est utilisée.
 
 ## Comment c'est construit
 
 ```
-app/          pages, métadonnées, route d'envoi /api/contact
-components/   une partie du site par dossier, contenu rendu côté serveur
-config/       contenu et tarifs
-lib/          calcul du prix, description de la fusée, contact, navigation
+app/          pages, métadonnées, routes /api/contact et /api/contenu
+components/   une partie du site par dossier, contenu déjà présent dans le HTML
+config/       mise en scène, copie de secours et tarifs
+lib/          lecture du CMS, calcul du prix, description de la fusée, contact, navigation
 scene/lib/    la ligne, la matière, le récit (positions de caméra), l'horloge unique
 scene/shapes/ les tracés : chaque dessin est une liste de traits
 scene/objects/ la matière qui se pose sur les tracés

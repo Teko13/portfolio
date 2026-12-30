@@ -22,7 +22,7 @@ export function LineFigure({ shape, content, className }: { shape: string; conte
       if (shape === 'phones') return [p[0] + (b === 1 ? -0.64 : 0.64), p[1], p[2]];
       if (shape === 'cubes') { const c = CUBES[b - 1]; return c ? [p[0] + c.x, p[1] + FLOOR + CUBE / 2 + c.y * CUBE, p[2]] : p; }
       if (shape === 'passions') return b ? [p[0] + (b - 2) * 1.45, p[1] - 0.55, p[2]] : [p[0], p[1], p[2]];
-      if (shape === 'skills') { const c = skillSlot(b - 1, false); return [p[0] + c[0], p[1] + c[1], p[2]]; }
+      if (shape === 'skills') { const c = skillSlot(b - 1, false, content.skills.length); return [p[0] + c[0], p[1] + c[1], p[2]]; }
       if (shape === 'rocket') return [p[0] * rocket.scale, p[1] * rocket.scale + PAD_Y, p[2] * rocket.scale];
       return p;
     };

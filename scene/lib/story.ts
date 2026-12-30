@@ -1,5 +1,6 @@
 import type { Project, ServiceObject, WorldKind } from '@/config/content';
 import { clamp, lerp, ramp, smoother, type V3 } from './strokes';
+import { skillRows } from '../shapes/worlds';
 
 /**
  * Le récit, sous forme de fonctions pures : une position de défilement donne un
@@ -23,7 +24,7 @@ export interface Station {
 }
 export interface Box { top: number; h: number }
 export interface Marks { vh: number; hero: Box; deploy: Box; services: Box; work: Box[]; about: Box; skills: Box; budget: Box; contact: Box; orbit: Box }
-export interface StoryInput { services: { slug: string; object: ServiceObject }[]; projects: Pick<Project, 'slug' | 'world'>[]; mobile: boolean }
+export interface StoryInput { services: { slug: string; object: ServiceObject }[]; projects: Pick<Project, 'slug' | 'world'>[]; /** Nombre de compétences : la caméra recule quand il y en a plus de six. */ skills?: number; mobile: boolean }
 export interface Frame {
   i: number; from: Station; to: Station; k: number; look: Look; cam: Cam;
   /** Matière et geste de chaque objet visible. */
@@ -34,7 +35,7 @@ export interface Frame {
 export const PAPER = '#FBFBFD', NAVY = '#0E1B3D', NIGHT = '#070D20', INDIGO = '#5546C0', LILAC = '#A79BEA', PEARL = '#E8EAF8';
 const DAY: Look = { bg: PAPER, ink: NAVY, tip: INDIGO, env: 1, key: 1, wallZ: -1.1, wall: 0, floor: 1, stars: 0, alt: 0 };
 
-export function buildStations(m: Marks, { services, projects, mobile }: StoryInput): Station[] {
+export function buildStations(m: Marks, { services, projects, skills = 6, mobile }: StoryInput): Station[] {
   const V = m.vh, S: Station[] = [];
   const obj = (d = 8.2, sx = 0.42, y = 0.75): Cam => (mobile ? { p: [0, y, d * 1.62], t: [0, -0.02, 0], fov: 28, sx: 0, sy: 0.4 } : { p: [0, y, d], t: [0, -0.02, 0], fov: 28, sx, sy: 0.02 });
   const add = (id: string, shape: string, a: number, b: number, cam: Cam, look: Partial<Look> = {}, yaw = 0, extra: Partial<Station> = {}) => {
@@ -63,8 +64,9 @@ export function buildStations(m: Marks, { services, projects, mobile }: StoryInp
   add('teko', 'teko', A.top - 0.1 * V, A.top + 0.3 * V, obj(8.2, 0.4, 0.3), { floor: 0, wallZ: -0.7, wall: 1 }, -0.12);
   add('passions', 'passions', A.top + 0.62 * V, A.top + 1.25 * V, mobile ? { p: [0, 4.9, 16.2], t: [0, 0.2, 0], fov: 28, sx: 0, sy: 0.5 } : { p: [0, 3.3, 9.5], t: [0, 0.18, 0], fov: 28, sx: 0.41, sy: 0 }, { floor: 0.8 });
   add('path', 'path', A.top + 1.58 * V, A.top + A.h - V + 0.05 * V, mobile ? { p: [0, 0.2, 17.4], t: [0, 0, 0], fov: 28, sx: 0, sy: 0.52 } : obj(8.2, 0.42, 0.2), { floor: 0, wallZ: mobile ? -0.4 : -0.9, wall: mobile ? 0.7 : 0.9 });
+  const far = Math.max(1, skillRows(skills, mobile) / skillRows(6, mobile));
   const K = m.skills, dark: Partial<Look> = { bg: NAVY, ink: PEARL, tip: LILAC, env: 0.55, key: 0.9, stars: 0.75, floor: 0, wall: 0 };
-  add('skills', 'skills', K.top - 0.1 * V, K.top + K.h - V + 0.2 * V, mobile ? { p: [0, 0, 14.6], t: [0, 0, 0], fov: 28, sx: 0, sy: 0.44 } : { p: [0, 0, 8.6], t: [0, 0, 0], fov: 28, sx: 0.4, sy: -0.02 }, dark);
+  add('skills', 'skills', K.top - 0.1 * V, K.top + K.h - V + 0.2 * V, mobile ? { p: [0, 0, 14.6 * far], t: [0, 0, 0], fov: 28, sx: 0, sy: 0.44 } : { p: [0, 0, 8.6 * far], t: [0, 0, 0], fov: 28, sx: 0.4, sy: -0.02 }, dark);
   const B = m.budget, C = m.contact, O = m.orbit;
   const rocketCam: Cam = mobile ? { p: [0, 0.9, 21], t: [0, 0.35, 0], fov: 28, sx: 0.36, sy: 0.55 } : { p: [0, 0.85, 9.6], t: [0, 0.33, 0], fov: 28, sx: 0.19, sy: 0.02 };
   add('budget', 'rocket', B.top - 0.3 * V, mobile ? C.top - 0.02 * V : C.top - 0.75 * V, rocketCam, { ...dark, floor: 0.9, env: 0.75, key: 1.25, stars: 0.5 }, -0.3);

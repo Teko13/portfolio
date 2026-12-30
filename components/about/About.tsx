@@ -22,13 +22,13 @@ export default function About({ content }: { content: SiteContent }) {
           </div>
           <div data-panel="1.44,2.2">
             <h3 className="h-mid">Mon parcours</h3>
-            <ol className="path">
-              {content.diplomas.map((d) => <li key={d.year}><strong>{d.year}</strong><div><p>{d.title}</p><p className="tech">{d.school}</p>{d.url ? <a className="link" href={d.url} target="_blank" rel="noopener noreferrer">Voir le diplôme<span className="sr"> de {d.year} (PDF, nouvel onglet)</span></a> : null}</div></li>)}
+            <ol className="path" data-many={content.diplomas.length > 2 ? '1' : undefined}>
+              {content.diplomas.map((d, i) => <li key={i}><strong>{d.year}</strong><div><p>{d.title}</p><p className="tech">{d.school}</p>{d.url ? <a className="link" href={d.url} target="_blank" rel="noopener noreferrer">Voir le diplôme<span className="sr"> de {d.year} (PDF, nouvel onglet)</span></a> : null}</div></li>)}
             </ol>
           </div>
         </div>
         <Stage zone="about" shape="passions" steps={[['teko', '-0.4,0.46'], ['passions', '0.5,1.4'], ['path', '1.44,2.2']]} content={content} />
-        <div className="anchors" aria-hidden="true">{content.diplomas.map((d) => <span key={d.year} data-anchor={`path:${d.year}`} className="anchor anchor-year"><b>{d.year}</b></span>)}</div>
+        <div className="anchors" aria-hidden="true">{content.diplomas.map((d, i) => <span key={i} data-anchor={`path:${i}`} className="anchor anchor-year"><b>{d.year}</b></span>)}</div>
       </div>
     </section>
   );

@@ -15,7 +15,7 @@ export default function Services({ content }: { content: SiteContent }) {
           <div className="copy">
             <h2 id="t-services">Ce que je peux faire pour toi</h2>
             <p className="note">Chaque service est expliqué simplement. Les technos sont en dessous, pour ceux que ça intéresse.</p>
-            <ol className="svc-list">
+            <ol className="svc-list" data-many={list.length > 8 ? '1' : undefined}>
               {list.map((s, i) => (
                 <li key={s.slug} data-active={i === now ? '1' : '0'}>
                   <h3><button type="button" aria-expanded={i === now} aria-controls={`svc-${s.slug}`} onClick={() => go(i)}>{s.title}</button></h3>

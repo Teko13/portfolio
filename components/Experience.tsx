@@ -31,7 +31,7 @@ export default function Experience({ content }: { content: SiteContent }) {
       width = innerWidth; height = innerHeight; story.reduced = mq.matches; const V = svh.current!.offsetHeight, one = (n: string) => box(document.querySelector(`[data-mark="${n}"]`)!);
       const mobile = small.matches; if (useStory.getState().mobile !== mobile || useStory.getState().reduced !== mq.matches) set({ mobile, reduced: mq.matches });
       const m0: Marks = { vh: V, hero: one('hero'), deploy: one('deploy'), services: one('services'), work: [...document.querySelectorAll('[data-mark="work"]')].map(box), about: one('about'), skills: one('skills'), budget: one('budget'), contact: one('contact'), orbit: one('orbit') };
-      marks = m0; setStations(buildStations(m0, { services: content.services, projects: content.projects, mobile }), V);
+      marks = m0; setStations(buildStations(m0, { services: content.services, projects: content.projects, skills: content.skills.length, mobile }), V);
       const S = (id: string) => story.stations.find((s) => s.id === id)!, first = content.projects[0];
       nav.positions = { hero: 0, head: box(document.querySelector('.work-head')!).top + V * (mobile ? 0.14 : -0.1), services: m0.services.top + V * 0.02, work: first ? S(`world:${first.slug}`).a + V * 0.06 : m0.about.top, about: m0.about.top + V * 0.02, skills: m0.skills.top + V * 0.02, budget: m0.budget.top, contact: m0.contact.top, orbit: m0.orbit.top + m0.orbit.h - V };
       // Un panneau n'est visible que pendant sa séquence : jamais deux textes l'un sur l'autre.
@@ -75,7 +75,7 @@ export default function Experience({ content }: { content: SiteContent }) {
       const V = story.vh, leaves = (t: Box) => y > t.top + t.h - V + 6 && y < t.top + t.h, dive = (f.gate?.dive ?? 0) > 0;
       const strip = !pin && !dive && !!marks && ((y > 8 && y < marks.hero.top + marks.hero.h) || [marks.deploy, marks.services, ...marks.work, marks.about, marks.skills].some(leaves) || (y > marks.budget.top - V * 0.1 && y < marks.orbit.top - V * 0.1));
       if (strip !== band) { band = strip; root.toggleAttribute('data-band', strip); }
-      labels.forEach((el, k) => { const a = anchors.get(k); if (!a) return; const o = a.o > 0.02 ? a.o : 0; el.style.opacity = String(o); el.style.visibility = o ? 'visible' : 'hidden'; if (o) el.style.transform = `translate3d(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px, 0)`; });
+      labels.forEach((el, k) => { const a = anchors.get(k); if (!a) return; const o = a.o > 0.02 ? a.o : 0; el.style.opacity = String(o); el.style.visibility = o ? 'visible' : 'hidden'; if (!o) return; const half = k.startsWith('path:') ? 0 : el.textContent!.length * 4 + 14, x = half ? Math.min(innerWidth - half, Math.max(half, a.x)) : a.x; el.style.transform = `translate3d(${x.toFixed(1)}px, ${a.y.toFixed(1)}px, 0)`; });
     };
     let last = 0;
     const tick = (time: number) => {

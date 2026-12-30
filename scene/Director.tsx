@@ -1,6 +1,6 @@
 'use client';
 import { useThree, useFrame } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { SiteContent } from '@/config/content';
 import { nav } from '@/lib/navigate';
@@ -20,7 +20,7 @@ import { createRocket } from './objects/rocket';
 import { createGate, createSky } from './objects/sky';
 import { shapeOf, signatureWidth, type ShapeCtx } from './shapes';
 import { trailInto, PAD_Y } from './shapes/rocket';
-import { PATH_NODES } from './shapes/worlds';
+import { pathNodes } from './shapes/worlds';
 import { writeSignature } from './shapes/writing';
 
 const v = new THREE.Vector3(), quat = new THREE.Quaternion(), euler = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), box = new THREE.Vector3(), inv = new THREE.Matrix4();
@@ -58,10 +58,12 @@ export function Director({ content }: { content: SiteContent }) {
     switch (id) {
       case 'window': return createWindow(mobile); case 'app': return createApp(mobile); case 'shop': return createShop(mobile); case 'bag': return createBag(mobile); case 'bench': return createBench(mobile); case 'phones': return createPhones(mobile);
       case 'chair': return createChair(mobile); case 'cubes': return createCubes(mobile); case 'lighthouse': return createLighthouse(mobile); case 'plant': return createPlant(mobile);
-      case 'passions': return createPassions(mobile, k); case 'path': return createPath(mobile, PATH_NODES, content.diplomas.map((d) => `path:${d.year}`), px); case 'satellite': return createSatellite(mobile, k);
+      case 'passions': return createPassions(mobile, k); case 'path': return createPath(mobile, pathNodes(content.diplomas.length), content.diplomas.map((_, i) => `path:${i}`), px); case 'satellite': return createSatellite(mobile, k);
       case 'skills': return createSkills(mobile, content.skills, () => useStory.getState().skill, px); case 'rocket': return createRocket(mobile, () => state.spec, k); default: return null;
     }
   };
+  // De nouvelles données : les objets qui en dépendent seront refaits à leur prochaine apparition.
+  const fed = useRef(content); useEffect(() => { if (fed.current === content) return; fed.current = content; world.objects.forEach((o, id) => { if (id !== 'skills' && id !== 'path' && !id.startsWith('world:')) return; world.root.remove(o.group); o.dispose?.(); world.objects.delete(id); world.shown.delete(id); }); }, [content, world]);
   const ensure = (id: string) => {
     let o = world.objects.get(id); if (o) return o; const made = make(id); if (!made) return null; o = made;
     o.group.matrixAutoUpdate = false; o.group.visible = false; world.objects.set(id, o); world.root.add(o.group); return o;

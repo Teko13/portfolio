@@ -63,14 +63,17 @@ export function passionsShape(mobile: boolean): Stroke[] {
 }
 
 /* ---------- Profil : la trajectoire ---------- */
-export const PATH_NODES: V3[] = [[-0.72, -0.5, 0.1], [0.66, 0.52, -0.1]];
-export function pathShape(): Stroke[] {
-  const c = spline([[-1.62, -1.42, 0.4], [-1.2, -1.12, 0.3], PATH_NODES[0], [-0.1, -0.35, -0.1], PATH_NODES[1], [1.02, 1.02, 0], [1.42, 1.28, 0.3]], 20), i0 = 40, i1 = 80;
+const PATH: V3[] = spline([[-1.62, -1.42, 0.4], [-1.2, -1.12, 0.3], [-0.72, -0.5, 0.1], [-0.1, -0.35, -0.1], [0.66, 0.52, -0.1], [1.02, 1.02, 0], [1.42, 1.28, 0.3]], 20), MAX_STEPS = 5;
+/** Une étape par diplôme, réparties sur la courbe. */
+const pathStops = (n: number) => { const k = Math.min(MAX_STEPS, n); return k <= 0 ? [] : k === 1 ? [60] : k === 2 ? [40, 80] : Array.from({ length: k }, (_, i) => Math.round(26 + (70 * i) / (k - 1))); };
+export const pathNodes = (n: number): V3[] => pathStops(n).map((i) => PATH[i]);
+export function pathShape(n = 2): Stroke[] {
+  const stops = pathStops(n);
   const ring = (p: V3): V3[] => arc(p[0], p[1], p[2], 0.13, 0.13, 0, TAU, 'xy', 30);
-  return [{ pts: c.slice(0, i0 + 1), r: 0.026 }, { pts: ring(PATH_NODES[0]), r: 0.014 }, { pts: c.slice(i0, i1 + 1), r: 0.026 }, { pts: ring(PATH_NODES[1]), r: 0.014 }, { pts: c.slice(i1), r: 0.026 }];
+  return [...stops.flatMap((i, k): Stroke[] => [{ pts: PATH.slice(k ? stops[k - 1] : 0, i + 1), r: 0.026 }, { pts: ring(PATH[i]), r: 0.014 }]), { pts: PATH.slice(stops.at(-1) ?? 0), r: 0.026 }];
 }
 
-/* ---------- Compétences : six constellations ---------- */
+/* ---------- Compétences : une constellation chacune ---------- */
 export type Figure = 'browser' | 'phone' | 'blocks' | 'database' | 'shield' | 'pencil';
 const F = (p: [number, number][], z = 0): V3[] => p.map(([x, y], i) => [x, y, z + Math.sin(i * 2.4) * 0.05]);
 /** `nodes` : emplacements des étoiles nommées. `lines` : la figure. `dots` : étoiles anonymes. */
@@ -86,14 +89,19 @@ export const FIGURES: Record<Figure, { nodes: V3[]; lines: V3[][]; dots: V3[] }>
     lines: [arc(0, 0.32, 0, 0.36, 0.11, Math.PI, Math.PI * 3, 'xy', 40), F([[-0.36, 0.32], [-0.36, 0.1]]), arc(0, 0.1, 0, 0.36, 0.11, Math.PI, TAU, 'xy', 20), F([[0.36, 0.1], [0.36, -0.12]]), arc(0, -0.12, 0, 0.36, 0.11, TAU, Math.PI, 'xy', 20), F([[-0.36, -0.12], [-0.36, -0.34]]), arc(0, -0.34, 0, 0.36, 0.11, Math.PI, TAU, 'xy', 20), F([[0.36, -0.34], [0.36, 0.32]])], dots: F([[-0.36, 0.1], [0.36, -0.12]]),
   },
   shield: { nodes: F([[-0.36, 0.3], [0.36, 0.3], [0, -0.46]]), lines: [spline([[0, 0.44, 0], [-0.17, 0.35, 0], [-0.36, 0.3, 0], [-0.36, 0, 0], [-0.24, -0.27, 0], [0, -0.46, 0], [0.24, -0.27, 0], [0.36, 0, 0], [0.36, 0.3, 0], [0.17, 0.35, 0], [0, 0.44, 0]], 6), F([[-0.15, -0.02], [-0.03, -0.14], [0.18, 0.12]])], dots: F([[0, 0.44], [-0.03, -0.14], [0.18, 0.12]]) },
-  pencil: { nodes: F([[-0.42, -0.42], [-0.33, -0.12], [-0.12, -0.33], [0.4, 0.4]]), lines: [F([[-0.42, -0.42], [-0.33, -0.12], [0.24, 0.45], [0.4, 0.4], [0.45, 0.24], [-0.12, -0.33], [-0.42, -0.42]]), F([[-0.33, -0.12], [-0.12, -0.33]]), F([[0.12, 0.33], [0.33, 0.12]])], dots: F([[0.24, 0.45], [0.45, 0.24]]) },
+  pencil: { nodes: F([[-0.42, -0.42], [-0.33, -0.12], [0.33, 0.12], [0.4, 0.4]]), lines: [F([[-0.42, -0.42], [-0.33, -0.12], [0.24, 0.45], [0.4, 0.4], [0.45, 0.24], [-0.12, -0.33], [-0.42, -0.42]]), F([[-0.33, -0.12], [-0.12, -0.33]]), F([[0.12, 0.33], [0.33, 0.12]])], dots: F([[0.24, 0.45], [0.45, 0.24]]) },
 };
-export const skillSlot = (i: number, mobile: boolean): V3 => {
+/** La ligne sait tenir huit figures à la fois ; au-delà, les compétences restent dans la liste. */
+export const MAX_SKILLS = 8;
+/** Les étoiles nommées prennent d'abord leur place, puis celle des étoiles anonymes. */
+export const starSlots = (f: Figure) => [...FIGURES[f].nodes, ...FIGURES[f].dots];
+export const skillRows = (n: number, mobile: boolean) => Math.ceil(Math.min(MAX_SKILLS, n) / (mobile ? 3 : 2));
+export const skillSlot = (i: number, mobile: boolean, n = 6): V3 => {
   // Les constellations s'enchaînent en serpentin : la liaison ne traverse aucune figure.
-  const cols = mobile ? 3 : 2, row = Math.floor(i / cols), c = row % 2 ? cols - 1 - (i % cols) : i % cols;
-  return mobile ? [c * 1.12 - 1.12, row ? -0.62 : 0.62, 0] : [c * 1.66 - 0.83, 1.24 - row * 1.24, 0];
+  const cols = mobile ? 3 : 2, mid = (skillRows(n, mobile) - 1) / 2, row = Math.floor(i / cols), c = row % 2 ? cols - 1 - (i % cols) : i % cols;
+  return mobile ? [c * 1.12 - 1.12, (mid - row) * 1.24, 0] : [c * 1.66 - 0.83, (mid - row) * 1.24, 0];
 };
-export const skillsShape = (figs: Figure[]): Stroke[] => figs.flatMap((f, i): Stroke[] => FIGURES[f].lines.map((pts) => ({ pts, r: 0.0085, bone: i + 1 })));
+export const skillsShape = (figs: Figure[]): Stroke[] => figs.slice(0, MAX_SKILLS).flatMap((f, i): Stroke[] => FIGURES[f].lines.map((pts) => ({ pts, r: 0.0085, bone: i + 1 })));
 
 /* ---------- Orbite ---------- */
 export const SAT = { size: 1.25, panel: { w: 0.92, h: 0.42 } };
